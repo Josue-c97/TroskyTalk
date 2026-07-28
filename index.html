@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>TroskyTalk · Aprende inglés, portugués y francés</title>
+<meta name="description" content="App para aprender inglés y portugués desde cero y repasar francés: teoría, pronunciación, grabación, dictado, ejercicios, diccionario y jerga." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F1F0F6; --card:#FFFFFF; --ink:#191926; --muted:#6B6B80;
+    --line:#E5E3EF; --brand:#5B46E5; --brand-ink:#3A2CB0; --brand-soft:#EBE8FC;
+    --en:#2563EB; --pt:#15803D; --fr:#DB2777;
+    --good:#16A34A; --good-soft:#E7F6ED; --bad:#DC2626; --bad-soft:#FBEAEA; --warn:#B45309;
+    --r:18px; --r-sm:12px; --shadow:0 1px 2px rgba(25,25,38,.06),0 8px 24px rgba(25,25,38,.06);
+    --accent:var(--brand);
+    --font-d:"Bricolage Grotesque",system-ui,sans-serif;
+    --font-b:"Inter",system-ui,sans-serif;
+    --font-m:"Space Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:var(--font-b); background:var(--paper); color:var(--ink);
+    -webkit-font-smoothing:antialiased; line-height:1.55;
+    padding-bottom:88px;
+  }
+  a{color:var(--brand-ink)}
+  h1,h2,h3,h4{font-family:var(--font-d); line-height:1.12; margin:0 0 .3em; letter-spacing:-.01em}
+  .mono{font-family:var(--font-m)}
+  button{font-family:var(--font-b); cursor:pointer}
+  .wrap{max-width:820px; margin:0 auto; padding:0 16px}
+
+  /* Header */
+  header.top{
+    position:sticky; top:0; z-index:40; backdrop-filter:blur(10px);
+    background:rgba(241,240,246,.82); border-bottom:1px solid var(--line);
+  }
+  .top-in{max-width:820px; margin:0 auto; padding:12px 16px; display:flex; align-items:center; gap:10px}
+  .logo{display:flex; align-items:center; gap:9px; font-family:var(--font-d); font-weight:800; font-size:19px; letter-spacing:-.02em}
+  .logo .dot{width:26px; height:26px; border-radius:8px; background:var(--brand);
+    display:grid; place-items:center; color:#fff; font-size:15px; box-shadow:0 3px 10px rgba(91,70,229,.4)}
+  .logo .trosky{width:32px; height:32px; flex:none; filter:drop-shadow(0 2px 5px rgba(91,70,229,.28))}
+  .hero .hero-cat{position:absolute; right:14px; bottom:8px; width:96px; height:96px; opacity:.96;
+    filter:drop-shadow(0 6px 14px rgba(0,0,0,.18)); transform:rotate(4deg)}
+  @media (max-width:420px){ .hero .hero-cat{width:76px; height:76px; right:8px} }
+  .spacer{flex:1}
+  .gbtn{border:1px solid var(--line); background:var(--card); border-radius:11px; padding:8px 11px; font-size:13px; font-weight:600; color:var(--ink); display:flex; gap:6px; align-items:center}
+  .gbtn:active{transform:scale(.97)}
+
+  /* Bottom nav */
+  nav.tabs{
+    position:fixed; bottom:0; left:0; right:0; z-index:50;
+    background:rgba(255,255,255,.92); backdrop-filter:blur(12px);
+    border-top:1px solid var(--line); padding:8px 6px calc(8px + env(safe-area-inset-bottom));
+    display:flex; justify-content:space-around;
+  }
+  nav.tabs button{
+    background:none; border:0; color:var(--muted); font-size:10.5px; font-weight:600;
+    display:flex; flex-direction:column; align-items:center; gap:3px; padding:4px 8px; border-radius:12px; min-width:56px;
+  }
+  nav.tabs button .ic{font-size:20px; line-height:1}
+  nav.tabs button.on{color:var(--brand)}
+  nav.tabs button.on .ic{transform:translateY(-1px)}
+
+  main{padding-top:18px; animation:fade .28s ease}
+  @keyframes fade{from{opacity:0; transform:translateY(6px)}to{opacity:1; transform:none}}
+
+  /* Cards */
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:18px; box-shadow:var(--shadow); margin-bottom:14px}
+  .card.tight{padding:14px}
+  .eyebrow{font-family:var(--font-m); font-size:11px; text-transform:uppercase; letter-spacing:.14em; color:var(--muted); margin-bottom:8px}
+  .muted{color:var(--muted)}
+  .center{text-align:center}
+
+  /* Hero */
+  .hero{position:relative; overflow:hidden; background:linear-gradient(135deg,#5B46E5,#7A3FE0 55%,#B23FC9); color:#fff; border:0}
+  .hero h1{color:#fff; font-size:clamp(26px,7vw,38px); margin-bottom:8px}
+  .hero p{color:rgba(255,255,255,.9); margin:0; max-width:34ch}
+  .hero .wave{position:absolute; inset:auto -10% -30% -10%; height:120px; opacity:.25}
+
+  /* Language chips row */
+  .lang-row{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px}
+  .lang-card{border:1px solid var(--line); background:var(--card); border-radius:var(--r); padding:14px 12px; text-align:left; box-shadow:var(--shadow); transition:transform .12s}
+  .lang-card:active{transform:scale(.98)}
+  .lang-card .flag{font-size:26px}
+  .lang-card .nm{font-family:var(--font-d); font-weight:800; margin-top:6px; font-size:16px}
+  .lang-card .bar{height:6px; border-radius:99px; background:var(--line); margin-top:9px; overflow:hidden}
+  .lang-card .bar i{display:block; height:100%; border-radius:99px}
+  .lang-card .pct{font-size:11px; color:var(--muted); margin-top:5px; font-weight:600}
+
+  /* Buttons */
+  .btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; background:var(--accent); color:#fff; border:0; border-radius:13px; padding:12px 16px; font-weight:700; font-size:15px; box-shadow:0 4px 14px rgba(91,70,229,.28); transition:transform .1s, filter .15s}
+  .btn:active{transform:translateY(1px) scale(.99)}
+  .btn.sec{background:var(--card); color:var(--ink); border:1px solid var(--line); box-shadow:none}
+  .btn.ghost{background:var(--brand-soft); color:var(--brand-ink); box-shadow:none}
+  .btn.sm{padding:8px 12px; font-size:13px; border-radius:11px}
+  .btn.block{width:100%}
+  .btn[disabled]{opacity:.5; pointer-events:none}
+  .btn-row{display:flex; gap:10px; flex-wrap:wrap}
+
+  /* Audio button + waveform */
+  .say{display:inline-flex; align-items:center; gap:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:11px; padding:7px 12px; font-weight:600; font-size:13px}
+  .say .spk{font-size:15px}
+  .say.playing{border-color:var(--accent); color:var(--accent); background:var(--brand-soft)}
+  .wf{display:inline-flex; align-items:flex-end; gap:2px; height:16px}
+  .wf i{width:3px; background:currentColor; border-radius:2px; height:5px}
+  .say.playing .wf i{animation:eq .7s ease-in-out infinite}
+  .say.playing .wf i:nth-child(2){animation-delay:.1s}
+  .say.playing .wf i:nth-child(3){animation-delay:.2s}
+  .say.playing .wf i:nth-child(4){animation-delay:.3s}
+  .say.playing .wf i:nth-child(5){animation-delay:.15s}
+  @keyframes eq{0%,100%{height:5px}50%{height:16px}}
+
+  /* Lists / lesson */
+  .unit{display:flex; align-items:center; gap:12px; padding:13px 14px; border:1px solid var(--line); background:var(--card); border-radius:14px; margin-bottom:10px; box-shadow:var(--shadow)}
+  .unit .num{width:34px; height:34px; border-radius:10px; display:grid; place-items:center; font-family:var(--font-m); font-weight:700; font-size:13px; flex:none}
+  .unit .meta{flex:1; min-width:0}
+  .unit .meta .t{font-weight:700; font-size:15px}
+  .unit .meta .s{font-size:12.5px; color:var(--muted)}
+  .unit .chev{color:var(--muted); font-size:18px}
+  .unit.done .num{background:var(--good-soft); color:var(--good)}
+  .lvl-tag{font-family:var(--font-m); font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:6px; background:var(--brand-soft); color:var(--brand-ink)}
+
+  /* Vocab */
+  .voc{display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:1px solid var(--line)}
+  .voc:last-child{border-bottom:0}
+  .voc .w{font-weight:700; font-size:16px}
+  .voc .ipa{font-family:var(--font-m); font-size:12px; color:var(--accent); margin-left:6px}
+  .voc .tr{font-size:13px; color:var(--muted)}
+  .voc .ex{font-size:12.5px; color:var(--ink); margin-top:3px; opacity:.85}
+  .voc .r{margin-left:auto}
+
+  /* Theory */
+  .theory{font-size:15px}
+  .theory h3{font-size:18px; margin-top:18px; color:var(--accent)}
+  .theory h4{font-size:15px; margin-top:14px}
+  .theory p{margin:.5em 0}
+  .theory ul{margin:.4em 0 .6em; padding-left:18px}
+  .theory li{margin:.28em 0}
+  .theory .box{background:var(--brand-soft); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin:12px 0; font-size:14px}
+  .theory .box b{color:var(--brand-ink)}
+  .theory table{width:100%; border-collapse:collapse; margin:10px 0; font-size:13.5px}
+  .theory th,.theory td{border:1px solid var(--line); padding:7px 9px; text-align:left}
+  .theory th{background:var(--paper); font-family:var(--font-d)}
+  .theory code{font-family:var(--font-m); background:var(--paper); padding:1px 5px; border-radius:5px; font-size:.9em}
+  .tip{border-left:3px solid var(--accent); padding:6px 0 6px 12px; margin:12px 0; font-size:14px; color:var(--ink)}
+
+  /* Exercise */
+  .opt{display:block; width:100%; text-align:left; border:1.5px solid var(--line); background:var(--card); border-radius:13px; padding:13px 15px; margin-bottom:9px; font-size:15px; font-weight:500; transition:.12s}
+  .opt:active{transform:scale(.99)}
+  .opt.sel{border-color:var(--accent); background:var(--brand-soft)}
+  .opt.correct{border-color:var(--good); background:var(--good-soft)}
+  .opt.wrong{border-color:var(--bad); background:var(--bad-soft)}
+  .inp{width:100%; border:1.5px solid var(--line); border-radius:13px; padding:13px 15px; font-size:16px; font-family:var(--font-b); background:var(--card); color:var(--ink)}
+  .inp:focus{outline:none; border-color:var(--accent)}
+  .feedback{border-radius:13px; padding:13px 15px; margin-top:12px; font-size:14px}
+  .feedback.ok{background:var(--good-soft); color:#0f6b34; border:1px solid #bfe6cd}
+  .feedback.no{background:var(--bad-soft); color:#a11; border:1px solid #f0c9c9}
+  .progress{height:8px; background:var(--line); border-radius:99px; overflow:hidden; margin:2px 0 16px}
+  .progress i{display:block; height:100%; background:var(--accent); border-radius:99px; transition:width .3s}
+
+  /* Search */
+  .search{display:flex; gap:8px; align-items:center; border:1.5px solid var(--line); background:var(--card); border-radius:14px; padding:10px 14px; box-shadow:var(--shadow)}
+  .search input{border:0; outline:0; flex:1; font-size:16px; background:none; color:var(--ink); font-family:var(--font-b)}
+  .seg{display:inline-flex; background:var(--paper); border:1px solid var(--line); border-radius:11px; padding:3px; gap:2px; flex-wrap:wrap}
+  .seg button{border:0; background:none; padding:7px 12px; border-radius:9px; font-size:13px; font-weight:600; color:var(--muted)}
+  .seg button.on{background:var(--card); color:var(--ink); box-shadow:var(--shadow)}
+
+  .dict-e{padding:12px 0; border-bottom:1px solid var(--line)}
+  .dict-e:last-child{border-bottom:0}
+  .dict-e .es{font-weight:700; font-size:16px}
+  .dict-row{display:flex; align-items:center; gap:8px; margin-top:6px; font-size:14px}
+  .dict-row .fl{width:26px; text-align:center}
+  .dict-row .tw{font-weight:600}
+  .dict-row .ip{font-family:var(--font-m); font-size:11.5px; color:var(--muted)}
+
+  .slang-e{padding:14px 0; border-bottom:1px solid var(--line)}
+  .slang-e:last-child{border-bottom:0}
+  .slang-e .concept{font-family:var(--font-d); font-weight:800; font-size:17px}
+  .tags{display:flex; flex-wrap:wrap; gap:6px; margin:8px 0}
+  .tag{font-size:12px; font-weight:600; padding:5px 10px; border-radius:9px; display:inline-flex; gap:6px; align-items:center}
+  .tag.en{background:#e5efff; color:#1747b8}
+  .tag.pt{background:#e4f6ea; color:#146c33}
+  .tag.fr{background:#fce4ef; color:#ad185c}
+  .reg{font-size:11.5px; color:var(--muted); font-family:var(--font-m)}
+  .warnbox{font-size:12px; color:var(--warn); background:#fdf5e9; border:1px solid #f2e2c6; border-radius:10px; padding:8px 11px; margin-top:6px}
+
+  .rec-visual{height:70px; display:flex; align-items:center; justify-content:center; gap:4px; margin:14px 0}
+  .rec-visual i{width:5px; background:var(--accent); border-radius:3px; height:8px}
+  .rec-dot{width:11px; height:11px; border-radius:50%; background:var(--bad); display:inline-block; animation:pulse 1s infinite}
+  @keyframes pulse{50%{opacity:.3}}
+
+  .pill{display:inline-flex; gap:6px; align-items:center; font-size:12px; font-weight:600; background:var(--paper); border:1px solid var(--line); border-radius:99px; padding:5px 11px}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .stat{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; box-shadow:var(--shadow)}
+  .stat .n{font-family:var(--font-d); font-weight:800; font-size:26px}
+  .stat .l{font-size:12px; color:var(--muted)}
+  .back{display:inline-flex; gap:6px; align-items:center; background:none; border:0; color:var(--muted); font-weight:600; font-size:14px; padding:4px 0; margin-bottom:6px}
+  .hidden{display:none!important}
+  .toast{position:fixed; left:50%; bottom:100px; transform:translateX(-50%); background:var(--ink); color:#fff; padding:11px 18px; border-radius:12px; font-size:14px; font-weight:600; z-index:99; box-shadow:0 8px 30px rgba(0,0,0,.3); animation:fade .2s}
+  @media (max-width:400px){ .lang-row{grid-template-columns:1fr 1fr 1fr; gap:7px} .lang-card{padding:11px 8px} }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
+  :focus-visible{outline:3px solid rgba(91,70,229,.5); outline-offset:2px; border-radius:8px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="logo"><svg class="trosky" viewBox="0 0 64 64" aria-label="Trosky, el gato">
+      <path d="M14 22 L12 8 L28 18 Z" fill="#fff" stroke="#E3DFF2" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M50 22 L52 8 L36 18 Z" fill="#fff" stroke="#E3DFF2" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M16.5 18.5 L15.5 11.5 L24 16.5 Z" fill="#F7B9C4"/>
+      <path d="M47.5 18.5 L48.5 11.5 L40 16.5 Z" fill="#F7B9C4"/>
+      <ellipse cx="32" cy="37" rx="22" ry="19" fill="#fff" stroke="#E3DFF2" stroke-width="1.5"/>
+      <ellipse cx="18" cy="41" rx="4" ry="2.6" fill="#FBD3DA"/>
+      <ellipse cx="46" cy="41" rx="4" ry="2.6" fill="#FBD3DA"/>
+      <circle cx="24" cy="35" r="2.5" fill="#3A3550"/>
+      <circle cx="40" cy="35" r="2.5" fill="#3A3550"/>
+      <path d="M29 41 L35 41 L32 44.5 Z" fill="#EE7C93"/>
+      <path d="M32 44.5 Q29.5 47 27 46" fill="none" stroke="#C9A9B2" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M32 44.5 Q34.5 47 37 46" fill="none" stroke="#C9A9B2" stroke-width="1.3" stroke-linecap="round"/>
+      <g stroke="#D9D4E8" stroke-width="1.2" stroke-linecap="round">
+        <line x1="8" y1="37" x2="19" y2="38"/><line x1="8" y1="42" x2="19" y2="41"/>
+        <line x1="56" y1="37" x2="45" y2="38"/><line x1="56" y1="42" x2="45" y2="41"/>
+      </g></svg>TroskyTalk</div>
+    <div class="spacer"></div>
+    <button class="gbtn" id="accentBtn" title="Acento de voz">🔊 <span id="accentLbl">Voz</span></button>
+  </div>
+</header>
+
+<main id="app" class="wrap"></main>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="home" class="on"><span class="ic">🏠</span>Inicio</button>
+  <button data-tab="courses"><span class="ic">📚</span>Cursos</button>
+  <button data-tab="dictation"><span class="ic">✍️</span>Dictado</button>
+  <button data-tab="lab"><span class="ic">🎙️</span>Voz</button>
+  <button data-tab="dict"><span class="ic">📖</span>Dicc.</button>
+  <button data-tab="slang"><span class="ic">🗯️</span>Jerga</button>
+</nav>
+
+<!-- El contenido (DATA) se carga desde data.js; la lógica desde app.js -->
+<script>
+/* ============================================================
+   DATA — Contenido de la app TroskyTalk
+   Puedes AGREGAR más lecciones, palabras o jerga copiando el
+   formato de los ejemplos. Nada de esto necesita compilarse.
+   ============================================================ */
+
+const LANGS = {
+  en: { name:"Inglés",    flag:"🇬🇧", color:"#2563EB", tts:"en-US",
+        accents:[{code:"en-US",label:"EE. UU. 🇺🇸"},{code:"en-GB",label:"Reino Unido 🇬🇧"}] },
+  pt: { name:"Portugués", flag:"🇧🇷", color:"#15803D", tts:"pt-BR",
+        accents:[{code:"pt-BR",label:"Brasil 🇧🇷"},{code:"pt-PT",label:"Portugal 🇵🇹"}] },
+  fr: { name:"Francés",   flag:"🇫🇷", color:"#DB2777", tts:"fr-FR",
+        accents:[{code:"fr-FR",label:"Francia 🇫🇷"},{code:"fr-CA",label:"Canadá 🇨🇦"}] },
+};
+
+/* Tipos de ejercicio disponibles:
+   {t:"mc",  q:"pregunta", opts:[...], a:índice_correcto, why:"explicación"}
+   {t:"fill",q:"Frase con ___", a:"respuesta", accept:["otra"], why:"..."}
+   {t:"listen", say:"texto que se escucha", opts:[...], a:índice, why:"..."}  // se reproduce el audio
+   {t:"translate", q:"texto en español", a:"traducción", accept:[...], why:"..."}
+   {t:"speak", target:"frase a pronunciar"}   // usa reconocimiento de voz
+*/
+
+const COURSES = {
+/* =================================================================
+   INGLÉS
+   ================================================================= */
+en:[
+ {
+  id:"en-a1-1", level:"A1", title:"Sonidos y alfabeto",
+  subtitle:"Cómo suena de verdad el inglés",
+  theory:`
+   <p>El inglés se escribe de una forma y muchas veces se pronuncia de otra. Por eso aquí verás la
+   <b>transcripción fonética</b> (los símbolos entre <code>/ /</code>) junto a cada palabra. No hace falta que
+   memorices los símbolos: úsalos como una guía y apóyate siempre en el botón de audio 🔊.</p>
+   <h3>Las vocales que no existen en español</h3>
+   <p>En español hay 5 vocales. En inglés hay más de 12 sonidos vocálicos. Los tres que más problemas dan:</p>
+   <ul>
+     <li><b>/ɪ/</b> vs <b>/iː/</b> — <code>ship</code> (barco) suena corto; <code>sheep</code> (oveja) suena largo.</li>
+     <li><b>/æ/</b> — un sonido entre la "a" y la "e", como en <code>cat</code> (gato).</li>
+     <li><b>/ə/</b> (schwa) — la vocal más común del inglés, una "e" muy débil y relajada, como la "a" final de <code>banana</code>.</li>
+   </ul>
+   <div class="box"><b>Regla de oro:</b> en inglés las vocales sin acento se "comen" y se vuelven /ə/.
+   Por eso <code>about</code> suena "ə-BÁUT" y no "a-bout".</div>
+   <h3>Consonantes traicioneras</h3>
+   <ul>
+     <li><b>th</b> tiene dos sonidos: suave /θ/ en <code>think</code> y sonoro /ð/ en <code>this</code>. Saca un poco la lengua entre los dientes.</li>
+     <li><b>h</b> SÍ se pronuncia (aspirada): <code>house</code>, <code>hello</code>. No es muda como en español.</li>
+     <li><b>v</b> se hace con los dientes sobre el labio (no es igual a la "b").</li>
+   </ul>
+   <div class="tip">Consejo: escucha cada palabra nueva 3 veces y repítela en voz alta. Tu oído aprende antes que tu memoria.</div>
+   <h4>El alfabeto (deletrear es clave para viajar)</h4>
+   <p>Saber deletrear tu nombre y tu correo te salva en aeropuertos y hoteles. Practica con el audio de las letras difíciles: <code>A /eɪ/, E /iː/, I /aɪ/, G /dʒiː/, J /dʒeɪ/, W /ˈdʌbəljuː/, Y /waɪ/</code>.</p>
+  `,
+  vocab:[
+    {w:"hello", ipa:"/həˈloʊ/", tr:"hola", ex:"Hello, how are you?", exTr:"Hola, ¿cómo estás?"},
+    {w:"sheep", ipa:"/ʃiːp/", tr:"oveja", ex:"The sheep is white.", exTr:"La oveja es blanca."},
+    {w:"ship", ipa:"/ʃɪp/", tr:"barco", ex:"A big ship.", exTr:"Un barco grande."},
+    {w:"cat", ipa:"/kæt/", tr:"gato", ex:"My cat sleeps.", exTr:"Mi gato duerme."},
+    {w:"think", ipa:"/θɪŋk/", tr:"pensar", ex:"I think so.", exTr:"Eso creo."},
+    {w:"house", ipa:"/haʊs/", tr:"casa", ex:"This is my house.", exTr:"Esta es mi casa."},
+  ],
+  exercises:[
+    {t:"listen", say:"sheep", opts:["ship (barco)","sheep (oveja)"], a:1, why:"El sonido largo /iː/ indica 'sheep' (oveja)."},
+    {t:"mc", q:"¿Qué sonido es la vocal más común del inglés?", opts:["/æ/","/ə/ (schwa)","/iː/"], a:1, why:"La schwa /ə/ aparece en casi todas las palabras sin acento."},
+    {t:"mc", q:"La 'h' en 'house' es...", opts:["muda","aspirada (sí se pronuncia)"], a:1, why:"En inglés la h se pronuncia soplando aire."},
+    {t:"translate", q:"hola", a:"hello", accept:["hi"], why:"'Hello' es el saludo estándar; 'hi' es más informal."},
+    {t:"speak", target:"Hello, how are you?"},
+  ]
+ },
+ {
+  id:"en-a1-2", level:"A1", title:"Saludos y presentarte",
+  subtitle:"Tus primeras conversaciones",
+  theory:`
+   <p>Con este bloque ya puedes iniciar una conversación real. En inglés el saludo cambia según la hora y la formalidad.</p>
+   <table>
+     <tr><th>Inglés</th><th>Español</th><th>Uso</th></tr>
+     <tr><td>Hi / Hey</td><td>Hola</td><td>informal</td></tr>
+     <tr><td>Good morning</td><td>Buenos días</td><td>hasta el mediodía</td></tr>
+     <tr><td>Good afternoon</td><td>Buenas tardes</td><td>tarde</td></tr>
+     <tr><td>Good evening</td><td>Buenas noches (al llegar)</td><td>noche, al saludar</td></tr>
+     <tr><td>Good night</td><td>Buenas noches (al irte)</td><td>al despedirte / dormir</td></tr>
+   </table>
+   <h3>Presentarte</h3>
+   <ul>
+     <li><b>My name is Ana.</b> = Me llamo Ana. (o <code>I'm Ana</code>)</li>
+     <li><b>What's your name?</b> = ¿Cómo te llamas?</li>
+     <li><b>Nice to meet you.</b> = Mucho gusto. → respuesta: <code>Nice to meet you too.</code></li>
+     <li><b>Where are you from?</b> = ¿De dónde eres? → <code>I'm from Ecuador.</code></li>
+   </ul>
+   <div class="box"><b>¿Cómo estás?</b> — <code>How are you?</code> Respuestas naturales: <code>I'm good, thanks. And you?</code> /
+   <code>Not bad.</code> / <code>Pretty good.</code> Evita solo "fine", suena seco.</div>
+   <div class="tip">Contracciones: los nativos dicen <code>I'm</code> (I am), <code>you're</code> (you are), <code>what's</code> (what is). Úsalas para sonar natural.</div>
+  `,
+  vocab:[
+    {w:"good morning", ipa:"/ɡʊd ˈmɔːrnɪŋ/", tr:"buenos días", ex:"Good morning, everyone!", exTr:"¡Buenos días a todos!"},
+    {w:"my name is", ipa:"/maɪ neɪm ɪz/", tr:"me llamo", ex:"My name is Carla.", exTr:"Me llamo Carla."},
+    {w:"nice to meet you", ipa:"/naɪs tə miːt juː/", tr:"mucho gusto", ex:"Nice to meet you, John.", exTr:"Mucho gusto, John."},
+    {w:"thank you", ipa:"/ˈθæŋk juː/", tr:"gracias", ex:"Thank you very much.", exTr:"Muchas gracias."},
+    {w:"where are you from?", ipa:"/wɛr ɑːr juː frʌm/", tr:"¿de dónde eres?", ex:"Where are you from?", exTr:"¿De dónde eres?"},
+    {w:"goodbye", ipa:"/ɡʊdˈbaɪ/", tr:"adiós", ex:"Goodbye, see you later!", exTr:"¡Adiós, hasta luego!"},
+  ],
+  exercises:[
+    {t:"mc", q:"Te despides antes de dormir. Dices:", opts:["Good evening","Good night","Good morning"], a:1, why:"'Good night' es para despedirse o ir a dormir."},
+    {t:"fill", q:"— What's your name?\n— My ___ is Ana.", a:"name", why:"'My name is...' = me llamo..."},
+    {t:"translate", q:"Mucho gusto.", a:"nice to meet you", why:"Fórmula fija para conocer a alguien."},
+    {t:"listen", say:"Where are you from?", opts:["¿Cómo te llamas?","¿De dónde eres?","¿Cómo estás?"], a:1, why:"'Where are you from?' pregunta el origen."},
+    {t:"speak", target:"Hi, my name is Alex. Nice to meet you."},
+  ]
+ },
+ {
+  id:"en-a1-3", level:"A1", title:"El verbo TO BE (ser/estar)",
+  subtitle:"El verbo más importante del inglés",
+  theory:`
+   <p>Un solo verbo inglés, <b>to be</b>, cubre los dos españoles <b>ser</b> y <b>estar</b>. Domínalo y entenderás la mitad del idioma.</p>
+   <table>
+     <tr><th>Pronombre</th><th>To be</th><th>Contracción</th><th>Ejemplo</th></tr>
+     <tr><td>I (yo)</td><td>am</td><td>I'm</td><td>I'm tired. (Estoy cansado)</td></tr>
+     <tr><td>you (tú/usted/ustedes)</td><td>are</td><td>you're</td><td>You're right. (Tienes razón)</td></tr>
+     <tr><td>he/she/it (él/ella/eso)</td><td>is</td><td>he's / she's / it's</td><td>She's happy. (Ella está feliz)</td></tr>
+     <tr><td>we (nosotros)</td><td>are</td><td>we're</td><td>We're friends. (Somos amigos)</td></tr>
+     <tr><td>they (ellos)</td><td>are</td><td>they're</td><td>They're here. (Ellos están aquí)</td></tr>
+   </table>
+   <h3>Negativo e interrogativo</h3>
+   <ul>
+     <li>Negativo: se añade <code>not</code>. <b>I'm not</b> ready. / She <b>isn't</b> (is not) home. / They <b>aren't</b> (are not) late.</li>
+     <li>Pregunta: se <b>invierte</b> el orden. <b>Are you</b> ok? / <b>Is he</b> your brother? / <b>Am I</b> right?</li>
+   </ul>
+   <div class="box"><b>Ojo:</b> en inglés SIEMPRE necesitas el pronombre. No se dice "Am tired", sino <b>I</b> am tired. El sujeto nunca se omite (a diferencia del español).</div>
+   <div class="tip">La edad se dice con 'be': <code>I am 20 (years old)</code>, no "I have 20". Ese es un error clásico de los hispanohablantes.</div>
+  `,
+  vocab:[
+    {w:"I am / I'm", ipa:"/aɪm/", tr:"yo soy / estoy", ex:"I'm a student.", exTr:"Soy estudiante."},
+    {w:"you are / you're", ipa:"/jʊr/", tr:"tú eres / estás", ex:"You're very kind.", exTr:"Eres muy amable."},
+    {w:"she is / she's", ipa:"/ʃiːz/", tr:"ella es / está", ex:"She's my sister.", exTr:"Ella es mi hermana."},
+    {w:"we are / we're", ipa:"/wɪr/", tr:"nosotros somos/estamos", ex:"We're ready.", exTr:"Estamos listos."},
+    {w:"they are / they're", ipa:"/ðɛr/", tr:"ellos son/están", ex:"They're at home.", exTr:"Están en casa."},
+    {w:"tired", ipa:"/ˈtaɪərd/", tr:"cansado/a", ex:"I'm so tired.", exTr:"Estoy muy cansado."},
+  ],
+  exercises:[
+    {t:"fill", q:"She ___ my best friend.", a:"is", why:"he/she/it → is."},
+    {t:"fill", q:"We ___ ready to go.", a:"are", why:"we/you/they → are."},
+    {t:"mc", q:"Elige la forma correcta: '___ you tired?'", opts:["Is","Are","Am"], a:1, why:"Con 'you' se usa 'are' → 'Are you tired?'"},
+    {t:"translate", q:"Tengo 25 años.", a:"i am 25 years old", accept:["i'm 25 years old","i am 25","i'm 25"], why:"La edad usa 'to be', no 'have'."},
+    {t:"mc", q:"Negativo de 'He is late':", opts:["He no is late","He isn't late","He not is late"], a:1, why:"is + not → isn't."},
+    {t:"speak", target:"I am happy and I am not tired."},
+  ]
+ },
+ {
+  id:"en-a1-4", level:"A1", title:"Presente simple",
+  subtitle:"Hablar de rutinas y hechos",
+  theory:`
+   <p>El <b>presente simple</b> se usa para rutinas, hábitos y verdades generales: <i>I work, I eat, water boils</i>.</p>
+   <h3>La forma básica</h3>
+   <p>Usas el verbo tal cual... <b>excepto con he/she/it</b>, donde añades <b>-s</b>:</p>
+   <table>
+     <tr><th>Pronombre</th><th>work (trabajar)</th></tr>
+     <tr><td>I / you / we / they</td><td>work</td></tr>
+     <tr><td>he / she / it</td><td>work<b>s</b></td></tr>
+   </table>
+   <p>Reglas de la -s: <code>go → goes</code>, <code>study → studies</code>, <code>watch → watches</code>.</p>
+   <h3>Negativo y preguntas: el auxiliar DO/DOES</h3>
+   <p>Aquí está la clave que confunde a todos. Para negar o preguntar usas <b>do</b> (o <b>does</b> con he/she/it), y el verbo principal vuelve a su forma base:</p>
+   <ul>
+     <li>❓ <b>Do</b> you like coffee? — <b>Does</b> she work here?</li>
+     <li>🚫 I <b>don't</b> (do not) like tea. — He <b>doesn't</b> (does not) eat meat.</li>
+   </ul>
+   <div class="box"><b>Truco:</b> la -s "se va" al auxiliar. Dices <code>She works</code>, pero <code>Does she work?</code> y <code>She doesn't work</code> — nunca "does she works".</div>
+   <div class="tip">Frecuencia: <code>always</code> (siempre), <code>usually</code>, <code>often</code>, <code>sometimes</code>, <code>never</code>. Van antes del verbo: "I <b>always</b> drink coffee".</div>
+  `,
+  vocab:[
+    {w:"work", ipa:"/wɜːrk/", tr:"trabajar", ex:"I work from home.", exTr:"Trabajo desde casa."},
+    {w:"eat", ipa:"/iːt/", tr:"comer", ex:"She eats breakfast at 8.", exTr:"Ella desayuna a las 8."},
+    {w:"like", ipa:"/laɪk/", tr:"gustar", ex:"I like music.", exTr:"Me gusta la música."},
+    {w:"live", ipa:"/lɪv/", tr:"vivir", ex:"They live in Quito.", exTr:"Ellos viven en Quito."},
+    {w:"go", ipa:"/ɡoʊ/", tr:"ir", ex:"He goes to work by bus.", exTr:"Él va al trabajo en bus."},
+    {w:"always", ipa:"/ˈɔːlweɪz/", tr:"siempre", ex:"I always study at night.", exTr:"Siempre estudio de noche."},
+  ],
+  exercises:[
+    {t:"fill", q:"She ___ (work) in a hospital.", a:"works", why:"he/she/it añade -s."},
+    {t:"mc", q:"Pregunta correcta:", opts:["Does he works here?","Does he work here?","Do he work here?"], a:1, why:"El auxiliar 'does' toma la -s; el verbo queda en base: 'work'."},
+    {t:"fill", q:"I ___ (not/like) spicy food.", a:"don't like", accept:["do not like"], why:"Negativo con 'don't' + verbo base."},
+    {t:"translate", q:"Ellos viven en Brasil.", a:"they live in brazil", why:"they → verbo sin -s."},
+    {t:"mc", q:"'Siempre' va...", opts:["al final: I drink coffee always","antes del verbo: I always drink coffee"], a:1, why:"Los adverbios de frecuencia van antes del verbo principal."},
+    {t:"speak", target:"I usually work in the morning and I study at night."},
+  ]
+ },
+ {
+  id:"en-a2-1", level:"A2", title:"Pasado simple",
+  subtitle:"Contar lo que ya pasó",
+  theory:`
+   <p>Para hablar de algo terminado en el pasado usas el <b>pasado simple</b>. Hay dos tipos de verbos.</p>
+   <h3>1) Verbos regulares: +ed</h3>
+   <p><code>work → worked</code>, <code>play → played</code>, <code>live → lived</code>, <code>study → studied</code>.</p>
+   <p>Cuidado con la pronunciación de <code>-ed</code>: puede sonar /t/ (worked), /d/ (played) o /ɪd/ (wanted). Guíate por el audio.</p>
+   <h3>2) Verbos irregulares: hay que memorizarlos</h3>
+   <table>
+     <tr><th>Base</th><th>Pasado</th><th>Español</th></tr>
+     <tr><td>go</td><td>went</td><td>ir</td></tr>
+     <tr><td>have</td><td>had</td><td>tener</td></tr>
+     <tr><td>see</td><td>saw</td><td>ver</td></tr>
+     <tr><td>eat</td><td>ate</td><td>comer</td></tr>
+     <tr><td>buy</td><td>bought</td><td>comprar</td></tr>
+     <tr><td>be</td><td>was / were</td><td>ser/estar</td></tr>
+   </table>
+   <h3>Negativo y preguntas: DID</h3>
+   <p>En pasado el auxiliar es <b>did</b> para todos. Y el verbo vuelve a la base (sin pasado):</p>
+   <ul>
+     <li>❓ <b>Did</b> you go? / <b>Did</b> she eat?</li>
+     <li>🚫 I <b>didn't</b> (did not) go. / He <b>didn't</b> see it.</li>
+   </ul>
+   <div class="box"><b>Error típico:</b> "Did you went?" ❌ → correcto: "<b>Did you go?</b>" ✅. El pasado ya está en 'did'.</div>
+   <div class="tip">'was/were' NO usa did: negativo = <code>wasn't / weren't</code>; pregunta = <code>Were you...? / Was he...?</code></div>
+  `,
+  vocab:[
+    {w:"went", ipa:"/wɛnt/", tr:"fui/fue (ir)", ex:"I went to the beach.", exTr:"Fui a la playa."},
+    {w:"had", ipa:"/hæd/", tr:"tuve/tuvo", ex:"We had lunch.", exTr:"Almorzamos."},
+    {w:"saw", ipa:"/sɔː/", tr:"vi/vio", ex:"She saw a movie.", exTr:"Ella vio una película."},
+    {w:"bought", ipa:"/bɔːt/", tr:"compré/compró", ex:"They bought a car.", exTr:"Compraron un carro."},
+    {w:"yesterday", ipa:"/ˈjɛstərdeɪ/", tr:"ayer", ex:"I worked yesterday.", exTr:"Trabajé ayer."},
+    {w:"last week", ipa:"/læst wiːk/", tr:"la semana pasada", ex:"We met last week.", exTr:"Nos vimos la semana pasada."},
+  ],
+  exercises:[
+    {t:"fill", q:"Yesterday I ___ (go) to the gym.", a:"went", why:"'go' es irregular: go → went."},
+    {t:"mc", q:"Pregunta en pasado:", opts:["Did you saw it?","Did you see it?","Do you saw it?"], a:1, why:"Con 'did', el verbo va en base: 'see'."},
+    {t:"fill", q:"She ___ (not/eat) breakfast.", a:"didn't eat", accept:["did not eat"], why:"didn't + verbo base."},
+    {t:"translate", q:"Compramos una casa el año pasado.", a:"we bought a house last year", why:"buy → bought (irregular)."},
+    {t:"speak", target:"Last weekend I went to the park and I saw my friends."},
+  ]
+ },
+ {
+  id:"en-b1-1", level:"B1", title:"Present perfect",
+  subtitle:"Experiencias y el 'ya / todavía'",
+  theory:`
+   <p>El <b>present perfect</b> (<code>have/has + participio</code>) no tiene un equivalente exacto en español, por eso cuesta. Se usa para:</p>
+   <ul>
+     <li><b>Experiencias de vida</b> (sin decir cuándo): <i>I <b>have been</b> to Paris.</i> = He estado en París.</li>
+     <li><b>Acciones que empezaron en el pasado y siguen</b>: <i>I <b>have lived</b> here for 5 years.</i> = Llevo 5 años viviendo aquí.</li>
+     <li><b>Pasado reciente con efecto ahora</b>: <i>I <b>have lost</b> my keys.</i> = Perdí las llaves (y ahora no las tengo).</li>
+   </ul>
+   <h3>Formación</h3>
+   <p><code>I/you/we/they have + participio</code> · <code>he/she/it has + participio</code>. Participios: <code>been, done, gone, seen, eaten, written</code>...</p>
+   <h3>Palabras clave</h3>
+   <ul>
+     <li><b>ever / never</b>: Have you <b>ever</b> eaten sushi? — I've <b>never</b> been to Asia.</li>
+     <li><b>already</b> (ya) / <b>yet</b> (todavía, en negativos y preguntas): I've <b>already</b> finished. — She hasn't arrived <b>yet</b>.</li>
+     <li><b>for</b> (durante) / <b>since</b> (desde): for 3 years / since 2020.</li>
+   </ul>
+   <div class="box"><b>Contraste clave:</b> "I <b>went</b> to Paris in 2019" (pasado simple, dices cuándo) vs "I <b>have been</b> to Paris" (present perfect, la experiencia importa, no la fecha).</div>
+  `,
+  vocab:[
+    {w:"I have been", ipa:"/aɪv bɪn/", tr:"he estado", ex:"I've been to Japan.", exTr:"He estado en Japón."},
+    {w:"already", ipa:"/ɔːlˈrɛdi/", tr:"ya", ex:"I've already eaten.", exTr:"Ya comí."},
+    {w:"yet", ipa:"/jɛt/", tr:"todavía (aún)", ex:"She hasn't called yet.", exTr:"Aún no ha llamado."},
+    {w:"ever", ipa:"/ˈɛvər/", tr:"alguna vez", ex:"Have you ever tried it?", exTr:"¿Alguna vez lo probaste?"},
+    {w:"since", ipa:"/sɪns/", tr:"desde", ex:"I've worked here since 2020.", exTr:"Trabajo aquí desde 2020."},
+    {w:"lost", ipa:"/lɔːst/", tr:"perdido (part.)", ex:"I've lost my phone.", exTr:"Perdí mi teléfono."},
+  ],
+  exercises:[
+    {t:"fill", q:"I ___ (never/be) to China.", a:"have never been", accept:["'ve never been"], why:"have + never + participio 'been'."},
+    {t:"mc", q:"¿Cuál usa present perfect correctamente?", opts:["I have seen that movie last night","I have seen that movie"], a:1, why:"Con una hora exacta ('last night') se usa pasado simple, no present perfect."},
+    {t:"fill", q:"She hasn't finished ___.", a:"yet", why:"'yet' cierra frases negativas = todavía."},
+    {t:"translate", q:"¿Alguna vez has comido sushi?", a:"have you ever eaten sushi", why:"Have + sujeto + ever + participio."},
+    {t:"speak", target:"I have lived in this city for three years."},
+  ]
+ },
+ {
+  id:"en-c1-1", level:"C1", title:"Inversión y énfasis",
+  subtitle:"Sonar formal, dramático y muy fluido",
+  theory:`
+   <p>En C1 no basta con que la frase sea correcta: importa el <b>énfasis</b> y el <b>registro</b>. Una de las herramientas más potentes del inglés culto es la <b>inversión</b>: poner el auxiliar ANTES del sujeto (como en una pregunta) para dar fuerza.</p>
+   <h3>1. Inversión con adverbios negativos</h3>
+   <p>Cuando la frase empieza por una expresión negativa o restrictiva, el orden se invierte:</p>
+   <ul>
+     <li><b>Never have I</b> seen such a mess. (Nunca he visto semejante desorden.)</li>
+     <li><b>Not only did she</b> apologize, <b>but she also</b> paid. (No solo se disculpó, sino que además pagó.)</li>
+     <li><b>Hardly had I</b> arrived <b>when</b> the phone rang. (Apenas había llegado cuando sonó el teléfono.)</li>
+     <li><b>No sooner had</b> we sat down <b>than</b> it started to rain.</li>
+     <li><b>Little did he know</b> that... (Poco sabía él que...)</li>
+     <li><b>Under no circumstances should you</b> sign that. (Bajo ninguna circunstancia deberías firmar eso.)</li>
+     <li><b>Only after</b> the meeting <b>did I</b> understand. (Solo tras la reunión lo entendí.)</li>
+   </ul>
+   <div class="box"><b>Cómo se arma:</b> expresión negativa + auxiliar + sujeto + verbo. Si no hay auxiliar, se usa <code>do/does/did</code>: "Rarely <b>do we</b> see this."</div>
+   <h3>2. Cleft sentences (frases hendidas)</h3>
+   <p>Para destacar un elemento, se parte la frase en dos:</p>
+   <ul>
+     <li><b>It was</b> John <b>who</b> broke it. (Fue John quien lo rompió.)</li>
+     <li><b>What I need is</b> a break. (Lo que necesito es un descanso.)</li>
+     <li><b>The reason why</b> I left <b>is that</b>... (La razón por la que me fui es que...)</li>
+     <li><b>All I want is</b> the truth. (Todo lo que quiero es la verdad.)</li>
+   </ul>
+   <h3>3. Fronting</h3>
+   <p>Mover al inicio algo que suele ir al final, para dar dramatismo: "<b>Such was</b> his anger that he left." · "<b>So beautiful was</b> the view that we stayed for hours."</p>
+   <div class="tip">La inversión suena formal y literaria. Perfecta para presentaciones, ensayos y correos serios; en charla casual úsala con moderación.</div>
+  `,
+  vocab:[
+    {w:"never have I", ipa:"/ˈnɛvər hæv aɪ/", tr:"nunca he/había", ex:"Never have I felt so proud.", exTr:"Nunca me he sentido tan orgulloso."},
+    {w:"not only... but also", ipa:"/nɒt ˈoʊnli/", tr:"no solo... sino también", ex:"Not only is he smart, but he's kind.", exTr:"No solo es listo, sino amable."},
+    {w:"no sooner... than", ipa:"/noʊ ˈsuːnər ðæn/", tr:"apenas... cuando", ex:"No sooner had I left than it rained.", exTr:"Apenas salí, llovió."},
+    {w:"under no circumstances", ipa:"/ˈsɜːrkəmstænsɪz/", tr:"bajo ningún concepto", ex:"Under no circumstances open it.", exTr:"Bajo ningún concepto lo abras."},
+    {w:"it was... who", ipa:"/ɪt wʌz huː/", tr:"fue... quien", ex:"It was she who called.", exTr:"Fue ella quien llamó."},
+    {w:"what I need is", ipa:"/wɒt aɪ niːd ɪz/", tr:"lo que necesito es", ex:"What I need is time.", exTr:"Lo que necesito es tiempo."},
+  ],
+  exercises:[
+    {t:"mc", q:"Elige la inversión correcta:", opts:["Never I have seen that","Never have I seen that"], a:1, why:"Tras 'never' al inicio: auxiliar (have) + sujeto (I)."},
+    {t:"fill", q:"No sooner had we arrived ___ it started to rain.", a:"than", why:"'No sooner... than' es la estructura fija."},
+    {t:"translate", q:"Lo que necesito es un descanso.", a:"what I need is a break", why:"Cleft con 'what... is'."},
+    {t:"fill", q:"___ no circumstances should you tell him.", a:"Under", why:"'Under no circumstances' + inversión."},
+    {t:"speak", target:"Not only did she apologize, but she also paid for it."},
+  ]
+ },
+ {
+  id:"en-c1-2", level:"C1", title:"Condicionales mixtos y matices",
+  subtitle:"Hipótesis, arrepentimiento y suavizar lo que dices",
+  theory:`
+   <p>En C1 combinas tiempos para hipótesis complejas y aprendes a <b>matizar</b> (hedging), esencial para sonar educado y preciso.</p>
+   <h3>1. Condicionales mixtos</h3>
+   <ul>
+     <li><b>Pasado → presente:</b> If I <b>had studied</b> medicine, I <b>would be</b> a doctor now. (Si hubiera estudiado medicina, ahora sería médico.)</li>
+     <li><b>Presente → pasado:</b> If I <b>were</b> more organized, I <b>wouldn't have missed</b> the flight. (Si fuera más organizado, no habría perdido el vuelo.)</li>
+   </ul>
+   <h3>2. Wish / If only</h3>
+   <ul>
+     <li><b>+ pasado</b> (deseo sobre el presente): I wish I <b>had</b> more time. (Ojalá tuviera más tiempo.)</li>
+     <li><b>+ past perfect</b> (arrepentimiento del pasado): I wish I <b>had told</b> her. (Ojalá se lo hubiera dicho.)</li>
+     <li><b>+ would</b> (queja por algo molesto): I wish you <b>would stop</b> that. (Ojalá dejaras de hacer eso.)</li>
+   </ul>
+   <h3>3. Otras estructuras hipotéticas</h3>
+   <ul>
+     <li><b>It's (high) time</b> + pasado: It's high time you <b>left</b>. (Ya es hora de que te vayas.)</li>
+     <li><b>I'd rather</b> + sujeto + pasado: I'd rather you <b>didn't</b> smoke here. (Preferiría que no fumaras aquí.)</li>
+     <li><b>What if</b> + pasado: What if we <b>moved</b> abroad? (¿Y si nos mudáramos al extranjero?)</li>
+   </ul>
+   <h3>4. Hedging (suavizar / matizar)</h3>
+   <p>Para no sonar tajante, el inglés culto usa mucho: <b>tend to</b> (soler), <b>arguably</b> (podría decirse que), <b>to some extent</b> (hasta cierto punto), <b>it would seem that</b> (parecería que), <b>I'm inclined to think</b> (me inclino a pensar).</p>
+   <div class="tip">Suavizar no es debilidad: en contextos profesionales angloparlantes suena más inteligente y respetuoso que afirmar de forma absoluta.</div>
+  `,
+  vocab:[
+    {w:"I wish I had", ipa:"/aɪ wɪʃ aɪ hæd/", tr:"ojalá tuviera/hubiera", ex:"I wish I had more time.", exTr:"Ojalá tuviera más tiempo."},
+    {w:"it's high time", ipa:"/ɪts haɪ taɪm/", tr:"ya es hora de que", ex:"It's high time you left.", exTr:"Ya es hora de que te vayas."},
+    {w:"I'd rather", ipa:"/aɪd ˈræðər/", tr:"preferiría que", ex:"I'd rather you didn't.", exTr:"Preferiría que no."},
+    {w:"arguably", ipa:"/ˈɑːrɡjuəbli/", tr:"podría decirse que", ex:"It's arguably the best.", exTr:"Podría decirse que es el mejor."},
+    {w:"to some extent", ipa:"/tə sʌm ɪkˈstɛnt/", tr:"hasta cierto punto", ex:"I agree to some extent.", exTr:"Estoy de acuerdo hasta cierto punto."},
+    {w:"tend to", ipa:"/tɛnd tuː/", tr:"soler / tender a", ex:"I tend to agree.", exTr:"Suelo estar de acuerdo."},
+  ],
+  exercises:[
+    {t:"fill", q:"If I had studied more, I ___ (be) an engineer now.", a:"would be", accept:["'d be"], why:"Condicional mixto: causa en el pasado, resultado en el presente."},
+    {t:"mc", q:"'I wish I ___ her the truth.' (arrepentimiento pasado)", opts:["told","had told"], a:1, why:"Wish + past perfect = arrepentirse de algo ya ocurrido."},
+    {t:"translate", q:"Ya es hora de que te vayas.", a:"it's high time you left", accept:["it is high time you left"], why:"'It's high time' + sujeto + pasado."},
+    {t:"fill", q:"I'd rather you ___ (not smoke) inside.", a:"didn't smoke", why:"I'd rather + sujeto + pasado (negativo)."},
+    {t:"speak", target:"If I had known, I would have done things differently."},
+  ]
+ },
+],
+
+/* =================================================================
+   PORTUGUÉS
+   ================================================================= */
+pt:[
+ {
+  id:"pt-a1-1", level:"A1", title:"Sonidos del portugués",
+  subtitle:"Nasales y vocales abiertas/cerradas",
+  theory:`
+   <p>El portugués (sobre todo el de Brasil) es musical y lleno de sonidos <b>nasales</b> que el español no tiene. La buena noticia: como hispanohablante entenderás mucho desde el día uno.</p>
+   <h3>Los sonidos nasales: ã, õ, ão</h3>
+   <p>Se pronuncian dejando salir aire por la nariz, como si tuvieras un poco de gripe:</p>
+   <ul>
+     <li><code>não</code> (no) → "nãu" nasal, el sonido más típico del portugués.</li>
+     <li><code>mãe</code> (madre), <code>pão</code> (pan), <code>coração</code> (corazón).</li>
+   </ul>
+   <h3>Vocales abiertas y cerradas</h3>
+   <p>La <b>e</b> y la <b>o</b> pueden ser abiertas o cerradas y eso cambia el significado:</p>
+   <ul>
+     <li><b>avó</b> /ó/ abierta = abuela · <b>avô</b> /ô/ cerrada = abuelo.</li>
+   </ul>
+   <h3>Consonantes clave (portugués de Brasil)</h3>
+   <ul>
+     <li><b>ç</b> y <b>s</b> entre vocales suenan como /s/: <code>criança</code> (niño).</li>
+     <li><b>ss</b> = /s/ fuerte, <b>s</b> sola entre vocales = /z/: <code>casa</code> suena "caza".</li>
+     <li><b>lh</b> = como "ll": <code>filho</code> (hijo) → "fillo".</li>
+     <li><b>nh</b> = como "ñ": <code>ninho</code> (nido) → "niño".</li>
+     <li><b>ão</b> final, <b>ã</b>: siempre nasales.</li>
+     <li><b>d</b> y <b>t</b> antes de "i/e" en Brasil suenan "dyi/tchi": <code>dia</code> → "djía", <code>gente</code> → "yênchi".</li>
+   </ul>
+   <div class="box"><b>Falsos amigos peligrosos:</b> <code>embaraçada</code> = avergonzada (no embarazada), <code>oficina</code> = taller mecánico, <code>escritório</code> = oficina, <code>polvo</code> = pulpo.</div>
+  `,
+  vocab:[
+    {w:"não", ipa:"/nɐ̃w̃/", tr:"no", ex:"Não, obrigado.", exTr:"No, gracias."},
+    {w:"pão", ipa:"/pɐ̃w̃/", tr:"pan", ex:"Eu quero pão.", exTr:"Quiero pan."},
+    {w:"coração", ipa:"/koɾaˈsɐ̃w̃/", tr:"corazón", ex:"Meu coração.", exTr:"Mi corazón."},
+    {w:"filho", ipa:"/ˈfiʎu/", tr:"hijo", ex:"Meu filho.", exTr:"Mi hijo."},
+    {w:"casa", ipa:"/ˈkazɐ/", tr:"casa", ex:"Minha casa.", exTr:"Mi casa."},
+    {w:"dia", ipa:"/ˈdʒiɐ/", tr:"día", ex:"Bom dia!", exTr:"¡Buenos días!"},
+  ],
+  exercises:[
+    {t:"listen", say:"não", opts:["nau (nasal) = no","na = da"], a:0, why:"'Não' se pronuncia nasal por la nariz."},
+    {t:"mc", q:"'avó' significa...", opts:["abuelo","abuela"], a:1, why:"avó (abierta) = abuela; avô (cerrada) = abuelo."},
+    {t:"mc", q:"'embaraçada' significa...", opts:["embarazada","avergonzada"], a:1, why:"¡Falso amigo! Es 'avergonzada'."},
+    {t:"translate", q:"Mi hijo.", a:"meu filho", why:"lh suena como 'll'."},
+    {t:"speak", target:"Bom dia! Não, obrigado."},
+  ]
+ },
+ {
+  id:"pt-a1-2", level:"A1", title:"Saludos y cortesía",
+  subtitle:"Empieza a hablar hoy mismo",
+  theory:`
+   <p>El portugués comparte tanto con el español que en un día ya puedes saludar con naturalidad. Cuidado con las diferencias sutiles.</p>
+   <table>
+     <tr><th>Portugués</th><th>Español</th></tr>
+     <tr><td>Oi / Olá</td><td>Hola</td></tr>
+     <tr><td>Bom dia</td><td>Buenos días</td></tr>
+     <tr><td>Boa tarde</td><td>Buenas tardes</td></tr>
+     <tr><td>Boa noite</td><td>Buenas noches</td></tr>
+     <tr><td>Tudo bem?</td><td>¿Todo bien? / ¿Qué tal?</td></tr>
+     <tr><td>Tchau / Até logo</td><td>Chao / Hasta luego</td></tr>
+   </table>
+   <h3>La conversación mínima</h3>
+   <ul>
+     <li>— <b>Tudo bem?</b> — <b>Tudo bem, e você?</b> (¿Todo bien, y tú?)</li>
+     <li><b>Como você se chama?</b> = ¿Cómo te llamas? → <b>Eu me chamo Ana</b> / <b>Meu nome é Ana.</b></li>
+     <li><b>Prazer!</b> = ¡Mucho gusto! (de "prazer em conhecer você")</li>
+     <li><b>De onde você é?</b> = ¿De dónde eres? → <b>Eu sou do Equador.</b></li>
+   </ul>
+   <div class="box"><b>Gracias con género:</b> un hombre dice <b>obrigado</b>, una mujer dice <b>obrigada</b>. ¡Concuerda con quien habla, no con quien escucha!</div>
+   <div class="tip">"você" = tú/usted (Brasil, muy común). En Portugal se usa "tu". "Por favor" y "com licença" (con permiso) te abren todas las puertas.</div>
+  `,
+  vocab:[
+    {w:"oi", ipa:"/oj/", tr:"hola (informal)", ex:"Oi, tudo bem?", exTr:"Hola, ¿qué tal?"},
+    {w:"tudo bem?", ipa:"/ˈtudu bẽj/", tr:"¿qué tal?", ex:"Oi, tudo bem?", exTr:"Hola, ¿qué tal?"},
+    {w:"obrigado/a", ipa:"/obɾiˈɡadu/", tr:"gracias", ex:"Muito obrigado!", exTr:"¡Muchas gracias!"},
+    {w:"por favor", ipa:"/poʁ faˈvoʁ/", tr:"por favor", ex:"Um café, por favor.", exTr:"Un café, por favor."},
+    {w:"meu nome é", ipa:"/mew ˈnomi ɛ/", tr:"me llamo", ex:"Meu nome é Léo.", exTr:"Me llamo Léo."},
+    {w:"tchau", ipa:"/tʃaw/", tr:"chao", ex:"Tchau, até logo!", exTr:"¡Chao, hasta luego!"},
+  ],
+  exercises:[
+    {t:"mc", q:"Una mujer da las gracias. Dice:", opts:["obrigado","obrigada"], a:1, why:"El agradecimiento concuerda con el género de quien habla."},
+    {t:"translate", q:"¿Cómo te llamas?", a:"como você se chama", accept:["qual é o seu nome","como voce se chama"], why:"Fórmula estándar en Brasil."},
+    {t:"fill", q:"— Tudo bem? — Tudo bem, e ___?", a:"você", accept:["voce"], why:"'e você?' = ¿y tú?"},
+    {t:"listen", say:"De onde você é?", opts:["¿Cómo estás?","¿De dónde eres?","¿Cómo te llamas?"], a:1, why:"Pregunta el origen."},
+    {t:"speak", target:"Oi, tudo bem? Meu nome é Sofia. Prazer!"},
+  ]
+ },
+ {
+  id:"pt-a1-3", level:"A1", title:"Ser y Estar + pronombres",
+  subtitle:"Igual que el español... con trampas",
+  theory:`
+   <p>El portugués sí distingue <b>ser</b> y <b>estar</b>, como el español, así que partes con ventaja. Pero las formas cambian.</p>
+   <table>
+     <tr><th>Pronombre</th><th>SER</th><th>ESTAR</th></tr>
+     <tr><td>eu (yo)</td><td>sou</td><td>estou</td></tr>
+     <tr><td>você / ele / ela</td><td>é</td><td>está</td></tr>
+     <tr><td>nós (nosotros)</td><td>somos</td><td>estamos</td></tr>
+     <tr><td>vocês / eles / elas</td><td>são</td><td>estão</td></tr>
+   </table>
+   <h3>¿Cuándo cada uno?</h3>
+   <ul>
+     <li><b>Ser</b> = características permanentes: <i>Eu sou brasileiro. Ela é médica.</i></li>
+     <li><b>Estar</b> = estados y ubicación temporal: <i>Eu estou cansado. Ele está em casa.</i></li>
+   </ul>
+   <div class="box"><b>Contracciones obligatorias:</b> em + o = <b>no</b>, em + a = <b>na</b>, de + o = <b>do</b>, de + a = <b>da</b>. Ejemplo: "estou <b>no</b> Brasil" (en el Brasil), "sou <b>do</b> Equador" (del Ecuador).</div>
+   <div class="tip">Los brasileños casi no usan "tu"; usan <b>você</b> pero conjugan como tercera persona (é, está). Por eso "você é" = tú eres.</div>
+  `,
+  vocab:[
+    {w:"eu sou", ipa:"/ew so/", tr:"yo soy", ex:"Eu sou estudante.", exTr:"Soy estudiante."},
+    {w:"eu estou", ipa:"/ew esˈto/", tr:"yo estoy", ex:"Eu estou bem.", exTr:"Estoy bien."},
+    {w:"você é", ipa:"/voˈse ɛ/", tr:"tú eres", ex:"Você é legal.", exTr:"Eres genial."},
+    {w:"nós somos", ipa:"/nɔs ˈsomus/", tr:"nosotros somos", ex:"Nós somos amigos.", exTr:"Somos amigos."},
+    {w:"cansado", ipa:"/kɐ̃ˈsadu/", tr:"cansado", ex:"Estou cansado.", exTr:"Estoy cansado."},
+    {w:"em casa", ipa:"/ẽj ˈkazɐ/", tr:"en casa", ex:"Ele está em casa.", exTr:"Él está en casa."},
+  ],
+  exercises:[
+    {t:"fill", q:"Eu ___ (estar) muito feliz.", a:"estou", why:"eu + estar = estou."},
+    {t:"fill", q:"Nós ___ (ser) do Brasil.", a:"somos", why:"nós + ser = somos."},
+    {t:"mc", q:"'Ela ___ médica' (profesión, permanente):", opts:["está","é"], a:1, why:"Profesión = característica → ser (é)."},
+    {t:"translate", q:"Estoy en casa.", a:"estou em casa", accept:["eu estou em casa"], why:"estar para ubicación temporal."},
+    {t:"mc", q:"'Soy del Ecuador':", opts:["Sou de o Equador","Sou do Equador"], a:1, why:"de + o = do (contracción obligatoria)."},
+    {t:"speak", target:"Eu sou do Equador e estou muito feliz."},
+  ]
+ },
+ {
+  id:"pt-a2-1", level:"A2", title:"Presente de indicativo",
+  subtitle:"Verbos -ar, -er, -ir",
+  theory:`
+   <p>Los verbos portugueses se agrupan en tres terminaciones, igual que en español: <b>-ar, -er, -ir</b>. Las conjugaciones se parecen mucho, pero fíjate en las diferencias.</p>
+   <table>
+     <tr><th></th><th>falar (hablar)</th><th>comer</th><th>abrir</th></tr>
+     <tr><td>eu</td><td>falo</td><td>como</td><td>abro</td></tr>
+     <tr><td>você/ele/ela</td><td>fala</td><td>come</td><td>abre</td></tr>
+     <tr><td>nós</td><td>falamos</td><td>comemos</td><td>abrimos</td></tr>
+     <tr><td>vocês/eles</td><td>falam</td><td>comem</td><td>abrem</td></tr>
+   </table>
+   <h3>Verbos irregulares imprescindibles</h3>
+   <ul>
+     <li><b>ter</b> (tener): tenho, tem, temos, têm.</li>
+     <li><b>ir</b> (ir): vou, vai, vamos, vão.</li>
+     <li><b>fazer</b> (hacer): faço, faz, fazemos, fazem.</li>
+     <li><b>querer</b> (querer): quero, quer, queremos, querem.</li>
+   </ul>
+   <div class="box"><b>Futuro fácil:</b> igual que en español, <b>ir + verbo</b> = futuro. "Eu <b>vou</b> viajar" = voy a viajar. Es la forma más usada en el habla real.</div>
+   <div class="tip">"Tem" también significa "hay": <code>Tem pão?</code> = ¿Hay pan? Muy usado en Brasil.</div>
+  `,
+  vocab:[
+    {w:"falar", ipa:"/faˈlaʁ/", tr:"hablar", ex:"Eu falo português.", exTr:"Hablo portugués."},
+    {w:"comer", ipa:"/koˈmeʁ/", tr:"comer", ex:"Nós comemos aqui.", exTr:"Comemos aquí."},
+    {w:"ter", ipa:"/teʁ/", tr:"tener", ex:"Eu tenho um cachorro.", exTr:"Tengo un perro."},
+    {w:"querer", ipa:"/keˈɾeʁ/", tr:"querer", ex:"Eu quero água.", exTr:"Quiero agua."},
+    {w:"ir", ipa:"/iʁ/", tr:"ir", ex:"Vou viajar amanhã.", exTr:"Voy a viajar mañana."},
+    {w:"fazer", ipa:"/faˈzeʁ/", tr:"hacer", ex:"O que você faz?", exTr:"¿Qué haces?"},
+  ],
+  exercises:[
+    {t:"fill", q:"Eu ___ (falar) três línguas.", a:"falo", why:"eu + -ar → -o."},
+    {t:"fill", q:"Nós ___ (comer) às sete.", a:"comemos", why:"nós + -er → -emos."},
+    {t:"translate", q:"Tengo un perro.", a:"eu tenho um cachorro", accept:["tenho um cachorro"], why:"ter (irregular): eu tenho."},
+    {t:"mc", q:"'Voy a viajar' (futuro):", opts:["Eu viajarei","Eu vou viajar"], a:1, why:"ir + infinitivo es lo más natural en el habla."},
+    {t:"fill", q:"___ pão? (¿Hay pan?)", a:"tem", why:"'tem' también significa 'hay'."},
+    {t:"speak", target:"Eu quero comer e depois vou viajar."},
+  ]
+ },
+ {
+  id:"pt-a2-2", level:"A2", title:"Pretérito perfeito",
+  subtitle:"Contar el pasado",
+  theory:`
+   <p>El <b>pretérito perfeito</b> equivale al pasado simple español ("hablé, comí"). Es el tiempo para contar hechos terminados.</p>
+   <table>
+     <tr><th></th><th>falar</th><th>comer</th><th>partir</th></tr>
+     <tr><td>eu</td><td>falei</td><td>comi</td><td>parti</td></tr>
+     <tr><td>você/ele</td><td>falou</td><td>comeu</td><td>partiu</td></tr>
+     <tr><td>nós</td><td>falamos</td><td>comemos</td><td>partimos</td></tr>
+     <tr><td>vocês/eles</td><td>falaram</td><td>comeram</td><td>partiram</td></tr>
+   </table>
+   <h3>Irregulares clave</h3>
+   <ul>
+     <li><b>ser/ir</b> (comparten formas): fui, foi, fomos, foram.</li>
+     <li><b>ter</b>: tive, teve, tivemos, tiveram.</li>
+     <li><b>fazer</b>: fiz, fez, fizemos, fizeram.</li>
+     <li><b>estar</b>: estive, esteve, estivemos, estiveram.</li>
+   </ul>
+   <div class="box"><b>Ojo:</b> "fui" sirve para <i>ser</i> y para <i>ir</i>. "Eu fui médico" (fui médico) y "Eu fui ao mercado" (fui al mercado) usan la misma forma; el contexto lo aclara.</div>
+   <div class="tip">Marcadores de pasado: <code>ontem</code> (ayer), <code>na semana passada</code> (la semana pasada), <code>há dois dias</code> (hace dos días).</div>
+  `,
+  vocab:[
+    {w:"falei", ipa:"/faˈlej/", tr:"hablé", ex:"Eu falei com ele.", exTr:"Hablé con él."},
+    {w:"fui", ipa:"/fuj/", tr:"fui (ser/ir)", ex:"Ontem eu fui ao cinema.", exTr:"Ayer fui al cine."},
+    {w:"comi", ipa:"/koˈmi/", tr:"comí", ex:"Eu comi pizza.", exTr:"Comí pizza."},
+    {w:"fiz", ipa:"/fis/", tr:"hice", ex:"Eu fiz o trabalho.", exTr:"Hice el trabajo."},
+    {w:"ontem", ipa:"/ˈõtẽj/", tr:"ayer", ex:"Ontem choveu.", exTr:"Ayer llovió."},
+    {w:"comprei", ipa:"/kõˈpɾej/", tr:"compré", ex:"Comprei um livro.", exTr:"Compré un libro."},
+  ],
+  exercises:[
+    {t:"fill", q:"Ontem eu ___ (comer) muito.", a:"comi", why:"eu + -er pasado → -i."},
+    {t:"translate", q:"Ayer fui al cine.", a:"ontem eu fui ao cinema", accept:["ontem fui ao cinema"], why:"ir en pasado = fui."},
+    {t:"fill", q:"Nós ___ (falar) por horas.", a:"falamos", why:"nós -ar pasado → -amos (igual que presente)."},
+    {t:"mc", q:"'Eu fiz' viene de:", opts:["fazer","ficar"], a:0, why:"fazer (hacer): eu fiz."},
+    {t:"speak", target:"Ontem eu fui ao mercado e comprei pão."},
+  ]
+ },
+ {
+  id:"pt-c1-1", level:"C1", title:"Subjuntivo completo y conjunciones",
+  subtitle:"El futuro del subjuntivo y las conjunciones difíciles",
+  theory:`
+   <p>El subjuntivo es donde el portugués se pone serio. Tiene <b>tres tiempos</b> que debes dominar en C1, incluido uno que el español ya casi no usa: el <b>futuro del subjuntivo</b>.</p>
+   <h3>1. Los tres subjuntivos</h3>
+   <ul>
+     <li><b>Presente</b> (deseo/duda ahora): Espero que ele <b>fale</b>. (Espero que hable.)</li>
+     <li><b>Imperfecto</b> (hipótesis): Se eu <b>falasse</b> alemão... (Si yo hablara alemán...)</li>
+     <li><b>Futuro</b> (condición futura real): Quando eu <b>falar</b> com ele... / Se você <b>quiser</b>... (Cuando hable con él... / Si quieres...)</li>
+   </ul>
+   <div class="box"><b>El futuro del subjuntivo</b> es clave y muy común. Se usa tras <b>quando, se, enquanto, assim que, sempre que, logo que</b> cuando hablas del futuro. Formas irregulares útiles: ser→<b>for</b>, ir→<b>for</b>, ter→<b>tiver</b>, fazer→<b>fizer</b>, querer→<b>quiser</b>, poder→<b>puder</b>, estar→<b>estiver</b>.</div>
+   <p>Compara: en español dices "cuando <b>llegue</b>" (presente subj.); en portugués es "quando eu <b>chegar</b>" (futuro subj.). ¡No es infinitivo aunque se parezca!</p>
+   <h3>2. Conjunciones que exigen subjuntivo</h3>
+   <ul>
+     <li><b>embora / ainda que</b> (aunque): Embora <b>chova</b>, vou sair.</li>
+     <li><b>caso</b> (si, en caso de que): Caso você <b>precise</b>, me ligue.</li>
+     <li><b>a menos que / a não ser que</b> (a menos que): Não vou, a menos que você <b>vá</b>.</li>
+     <li><b>para que / a fim de que</b> (para que): Falo devagar para que você <b>entenda</b>.</li>
+     <li><b>nem que</b> (aunque sea): Eu consigo, nem que <b>seja</b> difícil.</li>
+     <li><b>antes que</b> (antes de que): Vamos antes que <b>anoiteça</b>.</li>
+   </ul>
+   <div class="tip">Truco: casi todas estas conjunciones expresan algo no confirmado (hipótesis, condición, concesión, finalidad). Esa incertidumbre dispara el subjuntivo.</div>
+  `,
+  vocab:[
+    {w:"quando eu for", ipa:"/ˈkwɐ̃du ew foʁ/", tr:"cuando yo vaya/sea", ex:"Quando eu for rico, viajo.", exTr:"Cuando sea rico, viajaré."},
+    {w:"se você quiser", ipa:"/si voˈse kiˈzeʁ/", tr:"si quieres", ex:"Se você quiser, a gente vai.", exTr:"Si quieres, vamos."},
+    {w:"embora", ipa:"/ẽˈbɔɾɐ/", tr:"aunque", ex:"Embora chova, vou.", exTr:"Aunque llueva, voy."},
+    {w:"caso", ipa:"/ˈkazu/", tr:"en caso de que", ex:"Caso precise, avise.", exTr:"Si necesitas, avisa."},
+    {w:"a menos que", ipa:"/a ˈmenus ki/", tr:"a menos que", ex:"Não vou a menos que você vá.", exTr:"No voy a menos que vayas."},
+    {w:"antes que", ipa:"/ˈɐ̃tʃis ki/", tr:"antes de que", ex:"Saia antes que escureça.", exTr:"Sal antes de que oscurezca."},
+  ],
+  exercises:[
+    {t:"fill", q:"Quando eu ___ (falar) com ela, te aviso.", a:"falar", why:"Futuro do subjuntivo tras 'quando' referido al futuro."},
+    {t:"fill", q:"Se você ___ (querer), a gente sai hoje.", a:"quiser", why:"Futuro do subjuntivo de 'querer': quiser."},
+    {t:"mc", q:"'Embora ele ___ cansado, trabalha.' Elige:", opts:["está","esteja"], a:1, why:"'Embora' siempre exige subjuntivo: esteja."},
+    {t:"translate", q:"Cuando yo sea rico, voy a viajar.", a:"quando eu for rico vou viajar", accept:["quando eu for rico, vou viajar"], why:"'Ser' en futuro do subjuntivo = for."},
+    {t:"speak", target:"Caso você precise de mim, me ligue antes que seja tarde."},
+  ]
+ },
+ {
+  id:"pt-c1-2", level:"C1", title:"Colocación de pronombres y registro",
+  subtitle:"Próclise, ênclise, mesóclise y conectores formales",
+  theory:`
+   <p>Un detalle muy fino del portugués culto es <b>dónde colocar los pronombres átonos</b> (me, te, se, o, a, lhe, nos). Hay tres posiciones y, en el registro formal o europeo, seguir la regla marca la diferencia.</p>
+   <h3>1. Ênclise (pronombre DESPUÉS del verbo, con guion)</h3>
+   <p>Es la posición por defecto, sobre todo al empezar frase: <b>Chamo-me</b> João. · <b>Diga-me</b> a verdade. · <b>Sentou-se</b> ali.</p>
+   <h3>2. Próclise (pronombre ANTES del verbo)</h3>
+   <p>Ciertas palabras "atraen" el pronombre hacia delante:</p>
+   <ul>
+     <li><b>Negaciones:</b> não, nunca, nada → Não <b>me</b> diga isso.</li>
+     <li><b>que / quem / onde:</b> O livro que <b>me</b> deste.</li>
+     <li><b>Adverbios:</b> já, sempre, também, talvez → Já <b>te</b> falei.</li>
+   </ul>
+   <h3>3. Mesóclise (pronombre EN MEDIO del verbo)</h3>
+   <p>Muy formal y literaria, solo con futuro y condicional: <b>far-se-á</b> (se hará), <b>dir-lhe-ei</b> (le diré), <b>dar-te-ia</b> (te daría). En Brasil hablado casi no se usa, pero aparece en textos cultos y legales.</p>
+   <div class="box"><b>Brasil vs Portugal:</b> el brasileño hablado tiende a la <b>próclise</b> incluso al inicio ("Me chamo João"), lo cual es normal en el habla. El portugués europeo y la escritura formal prefieren la ênclise. En C1 conviene reconocer ambas.</div>
+   <h3>4. Conectores de registro culto</h3>
+   <p>Para escribir con nivel: <b>aliás</b> (es más/por cierto), <b>portanto</b> (por lo tanto), <b>contudo / todavia</b> (sin embargo), <b>ou seja</b> (o sea), <b>por conseguinte</b> (por consiguiente), <b>a fim de</b> (con el fin de).</p>
+   <div class="tip">Si dudas al hablar en brasileño, la próclise rara vez suena mal. Para escritura formal, repasa las palabras atractoras y la ênclise inicial.</div>
+  `,
+  vocab:[
+    {w:"chamo-me", ipa:"/ˈʃɐmu mi/", tr:"me llamo", ex:"Chamo-me Ana.", exTr:"Me llamo Ana."},
+    {w:"não me diga", ipa:"/nɐ̃w̃ mi ˈdʒiɡɐ/", tr:"no me digas", ex:"Não me diga isso!", exTr:"¡No me digas eso!"},
+    {w:"aliás", ipa:"/aˈljas/", tr:"es más / por cierto", ex:"Aliás, ele já sabia.", exTr:"Es más, ya lo sabía."},
+    {w:"contudo", ipa:"/kõˈtudu/", tr:"sin embargo", ex:"Contudo, aceito.", exTr:"Sin embargo, acepto."},
+    {w:"ou seja", ipa:"/ow ˈsejɐ/", tr:"o sea", ex:"Ou seja, não vem.", exTr:"O sea, no viene."},
+    {w:"portanto", ipa:"/puʁˈtɐ̃tu/", tr:"por lo tanto", ex:"Chove, portanto fico.", exTr:"Llueve, por lo tanto me quedo."},
+  ],
+  exercises:[
+    {t:"mc", q:"¿Cuál es la forma culta al iniciar la frase?", opts:["Me chamo João","Chamo-me João"], a:1, why:"Al inicio de frase, la norma culta pide ênclise: 'Chamo-me'."},
+    {t:"mc", q:"'Não ___ disse isso.' Con 'não', el pronombre va:", opts:["me","-me"], a:0, why:"'Não' atrae el pronombre: próclise → 'Não me disse'."},
+    {t:"fill", q:"Conector formal para 'o sea': ___.", a:"ou seja", why:"'Ou seja' introduce una aclaración."},
+    {t:"translate", q:"Sin embargo, acepto la oferta.", a:"contudo aceito a oferta", accept:["contudo, aceito a oferta","todavia aceito a oferta"], why:"'Contudo/todavia' = sin embargo."},
+    {t:"speak", target:"Chamo-me Carlos e, aliás, já lhe disse a verdade."},
+  ]
+ },
+],
+
+/* =================================================================
+   FRANCÉS  (enfoque repaso → experto)
+   ================================================================= */
+fr:[
+ {
+  id:"fr-rev-1", level:"Repaso A2", title:"Pronunciación y liaisons",
+  subtitle:"Refresca el oído francés",
+  theory:`
+   <p>Repasemos lo que más se olvida del francés: los sonidos que no existen en español y las famosas <b>liaisons</b>.</p>
+   <h3>Sonidos que hay que recuperar</h3>
+   <ul>
+     <li><b>u</b> /y/: boca de "u" pero lengua de "i". <code>tu</code>, <code>rue</code>, <code>vu</code>. No es la "u" española.</li>
+     <li><b>r</b> /ʁ/: gutural, en la garganta. <code>Paris</code>, <code>rouge</code>.</li>
+     <li><b>Nasales</b>: <code>on</code> /ɔ̃/, <code>an/en</code> /ɑ̃/, <code>in/ain</code> /ɛ̃/, <code>un</code> /œ̃/. Ej.: <code>bon</code>, <code>blanc</code>, <code>pain</code>.</li>
+     <li><b>eu</b> /ø/ y <b>œu</b>: <code>bleu</code>, <code>sœur</code>.</li>
+   </ul>
+   <h3>Letras mudas</h3>
+   <p>El francés no pronuncia muchas letras finales, sobre todo <b>e, s, t, d, x</b> al final: <code>petit</code> → "peti", <code>grand</code> → "gran", <code>les amis</code> → "lezamí".</p>
+   <h3>La liaison</h3>
+   <p>Cuando una palabra termina en consonante muda y la siguiente empieza por vocal, esa consonante <b>renace</b> y se une:</p>
+   <ul>
+     <li><code>les amis</code> → "le<b>z</b>ami" · <code>vous êtes</code> → "vou<b>z</b>êtes" · <code>un grand homme</code> → "un gran<b>t</b>omme".</li>
+   </ul>
+   <div class="box"><b>Truco de oído:</b> el francés une las palabras en bloques. No busques huecos entre palabras; escucha frases completas como una sola melodía.</div>
+  `,
+  vocab:[
+    {w:"tu", ipa:"/ty/", tr:"tú", ex:"Tu es prêt?", exTr:"¿Estás listo?"},
+    {w:"rue", ipa:"/ʁy/", tr:"calle", ex:"Dans la rue.", exTr:"En la calle."},
+    {w:"pain", ipa:"/pɛ̃/", tr:"pan", ex:"Je veux du pain.", exTr:"Quiero pan."},
+    {w:"les amis", ipa:"/le.z‿a.mi/", tr:"los amigos", ex:"Les amis sont là.", exTr:"Los amigos están ahí."},
+    {w:"bleu", ipa:"/blø/", tr:"azul", ex:"Le ciel est bleu.", exTr:"El cielo es azul."},
+    {w:"vous êtes", ipa:"/vu.z‿ɛt/", tr:"ustedes son/están", ex:"Vous êtes français?", exTr:"¿Son franceses?"},
+  ],
+  exercises:[
+    {t:"mc", q:"La 'u' francesa (tu, rue) se hace...", opts:["como u española","boca de u + lengua de i /y/"], a:1, why:"Es el sonido /y/, inexistente en español."},
+    {t:"listen", say:"les amis", opts:["le ami (separado)","lezamí (con liaison)"], a:1, why:"La s de 'les' se une: liaison → /z/."},
+    {t:"mc", q:"'petit' se pronuncia...", opts:["petit (con t final)","peti (t muda)"], a:1, why:"La t final suele ser muda."},
+    {t:"translate", q:"el pan", a:"le pain", why:"pain con sonido nasal /ɛ̃/."},
+    {t:"speak", target:"Vous êtes prêts? Les amis sont dans la rue."},
+  ]
+ },
+ {
+  id:"fr-rev-2", level:"Repaso A2", title:"Être, Avoir y presente",
+  subtitle:"Los dos pilares del francés",
+  theory:`
+   <p>Todo el francés descansa sobre dos verbos: <b>être</b> (ser/estar) y <b>avoir</b> (tener/haber). Repásalos hasta que salgan solos.</p>
+   <table>
+     <tr><th></th><th>être</th><th>avoir</th></tr>
+     <tr><td>je (yo)</td><td>suis</td><td>ai</td></tr>
+     <tr><td>tu</td><td>es</td><td>as</td></tr>
+     <tr><td>il/elle (él/ella)</td><td>est</td><td>a</td></tr>
+     <tr><td>nous (nosotros)</td><td>sommes</td><td>avons</td></tr>
+     <tr><td>vous (usted/ustedes)</td><td>êtes</td><td>avez</td></tr>
+     <tr><td>ils/elles (ellos/as)</td><td>sont</td><td>ont</td></tr>
+   </table>
+   <h3>Expresiones con AVOIR (no con être)</h3>
+   <p>El francés usa <b>avoir</b> donde el español usa "tener" para sensaciones:</p>
+   <ul>
+     <li><b>avoir faim</b> = tener hambre · <b>avoir soif</b> = tener sed · <b>avoir froid/chaud</b> = tener frío/calor.</li>
+     <li><b>avoir 20 ans</b> = tener 20 años (la edad con avoir, ¡como en español!).</li>
+   </ul>
+   <h3>Verbos -er (el 90% de los verbos)</h3>
+   <p><b>parler</b> (hablar): je parl<b>e</b>, tu parl<b>es</b>, il parl<b>e</b>, nous parl<b>ons</b>, vous parl<b>ez</b>, ils parl<b>ent</b>. Ojo: las terminaciones <code>-e, -es, -ent</code> suenan igual (mudas).</p>
+   <div class="box"><b>Negación:</b> se envuelve el verbo con <b>ne ... pas</b>: <i>Je <b>ne</b> parle <b>pas</b> anglais.</i> En el habla informal se cae el "ne": "Je parle pas".</div>
+  `,
+  vocab:[
+    {w:"je suis", ipa:"/ʒə sɥi/", tr:"yo soy/estoy", ex:"Je suis fatigué.", exTr:"Estoy cansado."},
+    {w:"j'ai", ipa:"/ʒe/", tr:"yo tengo", ex:"J'ai faim.", exTr:"Tengo hambre."},
+    {w:"nous sommes", ipa:"/nu sɔm/", tr:"nosotros somos/estamos", ex:"Nous sommes prêts.", exTr:"Estamos listos."},
+    {w:"parler", ipa:"/paʁˈle/", tr:"hablar", ex:"Je parle français.", exTr:"Hablo francés."},
+    {w:"avoir faim", ipa:"/avwaʁ fɛ̃/", tr:"tener hambre", ex:"Tu as faim?", exTr:"¿Tienes hambre?"},
+    {w:"ne...pas", ipa:"/nə pa/", tr:"no (negación)", ex:"Je ne sais pas.", exTr:"No sé."},
+  ],
+  exercises:[
+    {t:"fill", q:"Je ___ (être) content.", a:"suis", why:"je + être = suis."},
+    {t:"fill", q:"Nous ___ (avoir) deux enfants.", a:"avons", why:"nous + avoir = avons."},
+    {t:"translate", q:"Tengo hambre.", a:"j'ai faim", accept:["jai faim"], why:"El francés usa avoir: 'j'ai faim'."},
+    {t:"mc", q:"'No hablo inglés':", opts:["Je parle pas anglais","Je ne parle pas anglais"], a:1, why:"ne + verbo + pas rodea al verbo (forma estándar)."},
+    {t:"speak", target:"Je suis fatigué et j'ai faim."},
+  ]
+ },
+ {
+  id:"fr-b1-1", level:"B1", title:"Passé composé",
+  subtitle:"El pasado más usado al hablar",
+  theory:`
+   <p>El <b>passé composé</b> es el pasado del francés hablado. Se forma con un auxiliar (<b>avoir</b> o <b>être</b>) en presente + <b>participio</b>.</p>
+   <h3>Con AVOIR (la mayoría)</h3>
+   <p><code>J'ai mangé</code> (comí), <code>tu as fini</code> (terminaste), <code>il a vu</code> (vio). Participios: -er → -é, -ir → -i, y muchos irregulares (<code>faire → fait</code>, <code>voir → vu</code>, <code>être → été</code>, <code>avoir → eu</code>).</p>
+   <h3>Con ÊTRE (verbos de movimiento/cambio y pronominales)</h3>
+   <p>Un grupo especial usa <b>être</b>: aller, venir, partir, arriver, entrer, sortir, monter, descendre, naître, mourir, rester, tomber, devenir... (memotécnico "DR & MRS VANDERTRAMP").</p>
+   <div class="box"><b>Concordancia clave:</b> con <b>être</b>, el participio concuerda con el sujeto en género y número:
+   <i>Elle est allé<b>e</b></i> (ella fue), <i>Ils sont parti<b>s</b></i> (ellos se fueron), <i>Elles sont venue<b>s</b></i>.</div>
+   <ul>
+     <li>Avoir: <i>J'ai parlé, nous avons fait, elles ont vu.</i> (sin concordancia con el sujeto)</li>
+     <li>Être: <i>Je suis allé(e), nous sommes resté(e)s.</i></li>
+   </ul>
+   <div class="tip">¿Passé composé o imparfait? Composé = acción puntual terminada ("j'ai mangé"); imparfait = descripción/hábito en el pasado ("je mangeais tous les jours"). Lo veremos a fondo en el siguiente nivel.</div>
+  `,
+  vocab:[
+    {w:"j'ai mangé", ipa:"/ʒe mɑ̃ˈʒe/", tr:"comí / he comido", ex:"J'ai mangé une pomme.", exTr:"Comí una manzana."},
+    {w:"je suis allé", ipa:"/ʒə sɥi.z‿aˈle/", tr:"fui / he ido", ex:"Je suis allé à Paris.", exTr:"Fui a París."},
+    {w:"fait", ipa:"/fɛ/", tr:"hecho (part.)", ex:"J'ai fait mes devoirs.", exTr:"Hice mi tarea."},
+    {w:"vu", ipa:"/vy/", tr:"visto (part.)", ex:"Tu as vu le film?", exTr:"¿Viste la película?"},
+    {w:"hier", ipa:"/jɛʁ/", tr:"ayer", ex:"Hier, j'ai travaillé.", exTr:"Ayer trabajé."},
+    {w:"partie", ipa:"/paʁˈti/", tr:"ida/salida (part. fem.)", ex:"Elle est partie.", exTr:"Ella se fue."},
+  ],
+  exercises:[
+    {t:"fill", q:"Hier, j'___ (manger) au restaurant.", a:"ai mangé", why:"avoir (ai) + participio 'mangé'."},
+    {t:"mc", q:"¿Cuál usa 'être' como auxiliar?", opts:["J'ai parlé","Je suis allé"], a:1, why:"'aller' es verbo de movimiento → auxiliar être."},
+    {t:"mc", q:"Concordancia: 'Elle est ___' (aller):", opts:["allé","allée"], a:1, why:"Con être, el participio concuerda: femenino → allée."},
+    {t:"translate", q:"Vi la película.", a:"j'ai vu le film", accept:["jai vu le film"], why:"voir → vu, auxiliar avoir."},
+    {t:"speak", target:"Hier, je suis allé au marché et j'ai acheté du pain."},
+  ]
+ },
+ {
+  id:"fr-b2-1", level:"B2", title:"Subjonctif présent",
+  subtitle:"El salto hacia experto",
+  theory:`
+   <p>El <b>subjonctif</b> expresa deseo, emoción, duda, necesidad y opinión. Dominarlo es la señal de un nivel avanzado. Suele aparecer tras <b>que</b>.</p>
+   <h3>Formación regular</h3>
+   <p>Tomas la 3ª persona del plural del presente (<code>ils parl<b>ent</b></code>), quitas <code>-ent</code> y añades: <code>-e, -es, -e, -ions, -iez, -ent</code>.</p>
+   <p>Ej. <b>parler</b>: que je parle, que tu parles, qu'il parle, que nous parlions, que vous parliez, qu'ils parlent.</p>
+   <h3>Irregulares que hay que saber</h3>
+   <ul>
+     <li><b>être</b>: que je sois, que tu sois, qu'il soit, que nous soyons, qu'ils soient.</li>
+     <li><b>avoir</b>: que j'aie, que tu aies, qu'il ait, que nous ayons, qu'ils aient.</li>
+     <li><b>faire</b>: que je fasse · <b>aller</b>: que j'aille · <b>pouvoir</b>: que je puisse · <b>savoir</b>: que je sache.</li>
+   </ul>
+   <h3>¿Cuándo se dispara?</h3>
+   <ul>
+     <li>Necesidad/obligación: <b>Il faut que</b> tu <b>viennes</b>. (Hace falta que vengas.)</li>
+     <li>Deseo: <b>Je veux que</b> tu <b>sois</b> heureux.</li>
+     <li>Emoción: <b>Je suis content que</b> tu <b>sois</b> là.</li>
+     <li>Duda: <b>Je ne pense pas qu'</b>il <b>ait</b> raison.</li>
+   </ul>
+   <div class="box"><b>Contraste:</b> con certeza va indicativo: <i>Je pense qu'il <b>a</b> raison</i> (creo que tiene razón). En duda o negación, subjuntivo: <i>Je ne pense pas qu'il <b>ait</b> raison.</i></div>
+   <div class="tip">Igual que en español: "Quiero que vengas" también lleva subjuntivo. Tu intuición de hispanohablante te ayuda muchísimo aquí.</div>
+  `,
+  vocab:[
+    {w:"il faut que", ipa:"/il fo kə/", tr:"hace falta que", ex:"Il faut que tu partes.", exTr:"Hace falta que te vayas."},
+    {w:"que je sois", ipa:"/kə ʒə swa/", tr:"que yo sea/esté", ex:"Il veut que je sois là.", exTr:"Quiere que esté ahí."},
+    {w:"que tu aies", ipa:"/kə ty ɛ/", tr:"que tú tengas", ex:"J'espère que tu aies raison.", exTr:"Espero que tengas razón."},
+    {w:"vienne", ipa:"/vjɛn/", tr:"venga (subj.)", ex:"Il faut qu'il vienne.", exTr:"Hace falta que venga."},
+    {w:"puisse", ipa:"/pɥis/", tr:"pueda (subj.)", ex:"Bien que je puisse...", exTr:"Aunque pueda..."},
+    {w:"heureux", ipa:"/œˈʁø/", tr:"feliz", ex:"Je veux que tu sois heureux.", exTr:"Quiero que seas feliz."},
+  ],
+  exercises:[
+    {t:"fill", q:"Il faut que tu ___ (être) à l'heure.", a:"sois", why:"être en subjuntivo: que tu sois."},
+    {t:"mc", q:"¿Cuál lleva subjuntivo?", opts:["Je pense qu'il a raison","Je ne pense pas qu'il ait raison"], a:1, why:"La duda/negación de opinión dispara el subjuntivo."},
+    {t:"fill", q:"Je veux que vous ___ (avoir) du courage.", a:"ayez", why:"avoir subj.: que vous ayez."},
+    {t:"translate", q:"Hace falta que vengas.", a:"il faut que tu viennes", why:"venir subj.: que tu viennes."},
+    {t:"speak", target:"Il faut que tu sois là et que tu aies du courage."},
+  ]
+ },
+ {
+  id:"fr-c1-1", level:"C1", title:"Subjuntivo avanzado y concordancia",
+  subtitle:"Cuándo sí, cuándo no, y el 'ne' explétif",
+  theory:`
+   <p>En C1 el subjuntivo francés deja de ser una lista de disparadores y pasa a ser cuestión de <b>matiz</b>. Debes dominar el subjonctif présent y el <b>subjonctif passé</b>, y saber cuándo NO se usa.</p>
+   <h3>1. Subjonctif passé</h3>
+   <p>Expresa una acción anterior a la del verbo principal. Se forma con <b>subjuntivo de avoir/être + participio</b>: Je suis content que tu <b>sois venu</b>. (Me alegra que hayas venido.) · Bien qu'il <b>ait fini</b>... (Aunque haya terminado...)</p>
+   <h3>2. Expresiones que EXIGEN subjuntivo</h3>
+   <ul>
+     <li><b>Voluntad/emoción:</b> vouloir que, il faut que, être content/triste que, avoir peur que.</li>
+     <li><b>Duda/negación:</b> je ne pense pas que, il n'est pas sûr que, douter que.</li>
+     <li><b>Conjunciones:</b> bien que, quoique (aunque), pour que, afin que (para que), avant que (antes de que), à condition que, à moins que (a menos que), jusqu'à ce que (hasta que), sans que, de peur que.</li>
+   </ul>
+   <div class="box"><b>Cuidado — NO llevan subjuntivo:</b> <b>après que</b> (+ indicativo), <b>espérer que</b> (+ indicativo/futuro: J'espère qu'il <b>viendra</b>), y las afirmaciones seguras: "Je pense qu'il <b>a</b> raison" (indicativo), pero "Je ne pense pas qu'il <b>ait</b> raison" (subjuntivo).</div>
+   <h3>3. El "ne" explétif</h3>
+   <p>Un <b>ne</b> que NO es negación (no lleva "pas"). Aparece en registro cuidado tras <b>avant que, à moins que, de peur que</b> y verbos de temor: Je crains qu'il <b>ne</b> soit trop tard. (Temo que sea demasiado tarde — no significa "que no sea".) · Pars avant qu'il <b>ne</b> pleuve.</p>
+   <div class="tip">El "ne" explétif es opcional en el habla, pero reconocerlo y usarlo bien es una marca clara de nivel C1.</div>
+  `,
+  vocab:[
+    {w:"bien que", ipa:"/bjɛ̃ kə/", tr:"aunque", ex:"Bien qu'il soit tard, je reste.", exTr:"Aunque sea tarde, me quedo."},
+    {w:"à moins que", ipa:"/a mwɛ̃ kə/", tr:"a menos que", ex:"À moins que tu ne viennes.", exTr:"A menos que vengas."},
+    {w:"jusqu'à ce que", ipa:"/ʒysk a sə kə/", tr:"hasta que", ex:"Attends jusqu'à ce que je revienne.", exTr:"Espera hasta que vuelva."},
+    {w:"que tu sois venu", ipa:"/kə ty swa vəny/", tr:"que hayas venido", ex:"Content que tu sois venu.", exTr:"Contento de que hayas venido."},
+    {w:"il faut que", ipa:"/il fo kə/", tr:"hace falta que", ex:"Il faut que je parte.", exTr:"Tengo que irme."},
+    {w:"de peur que", ipa:"/də pœʁ kə/", tr:"por miedo a que", ex:"Je pars de peur qu'il ne vienne.", exTr:"Me voy por miedo a que venga."},
+  ],
+  exercises:[
+    {t:"fill", q:"Bien qu'il ___ (être) fatigué, il travaille.", a:"soit", why:"'Bien que' exige subjuntivo: soit."},
+    {t:"mc", q:"¿Cuál es correcta?", opts:["J'espère qu'il vienne","J'espère qu'il viendra"], a:1, why:"'Espérer que' lleva INDICATIVO/futuro, no subjuntivo."},
+    {t:"fill", q:"Je suis content que tu ___ (venir en passé) hier.", a:"sois venu", why:"Subjonctif passé: sois + participio 'venu'."},
+    {t:"translate", q:"Hace falta que me vaya.", a:"il faut que je parte", why:"'Il faut que' + subjuntivo de partir: parte."},
+    {t:"speak", target:"Bien qu'il soit tard, il faut que je parte avant qu'il ne pleuve."},
+  ]
+ },
+ {
+  id:"fr-c1-2", level:"C1", title:"Registros, conectores y estilo",
+  subtitle:"Hablar soutenu, gérondif y frases elegantes",
+  theory:`
+   <p>El nivel C1 se nota en el <b>registro</b> y en la fluidez de los <b>conectores</b>. El francés distingue tres niveles: <b>familier</b> (coloquial), <b>courant</b> (estándar) y <b>soutenu</b> (culto).</p>
+   <h3>1. Tres registros, misma idea</h3>
+   <ul>
+     <li>"No entiendo": <i>Je pige pas</i> (fam.) · <i>Je ne comprends pas</i> (courant) · <i>Je ne saisis pas</i> (soutenu).</li>
+     <li>"Coche": <i>bagnole</i> (fam.) · <i>voiture</i> (courant) · <i>véhicule</i> (soutenu).</li>
+     <li>En soutenu se recupera el <b>ne</b> completo (nunca se omite) y se prefiere <b>nous</b> a <b>on</b>.</li>
+   </ul>
+   <h3>2. Conectores lógicos de nivel</h3>
+   <ul>
+     <li><b>néanmoins / toutefois / cependant</b> (sin embargo, no obstante)</li>
+     <li><b>en revanche</b> (en cambio) · <b>par ailleurs</b> (por otra parte)</li>
+     <li><b>par conséquent / dès lors</b> (por consiguiente / desde entonces)</li>
+     <li><b>or</b> (ahora bien — introduce un giro en el razonamiento)</li>
+     <li><b>en outre / de surcroît</b> (además)</li>
+   </ul>
+   <h3>3. Gérondif y participe présent</h3>
+   <p><b>En + -ant</b> (gérondif) expresa simultaneidad o manera: "Il chante <b>en cuisinant</b>" (canta mientras cocina). El <b>participe présent</b> solo funciona casi como relativo: "Les personnes <b>parlant</b> français" (las que hablan francés).</p>
+   <h3>4. El passé simple (reconocerlo)</h3>
+   <p>En textos literarios verás el <b>passé simple</b>: "il <b>fut</b>, il <b>eut</b>, il <b>fit</b>, il <b>alla</b>". No se usa al hablar, pero en C1 debes reconocerlo al leer.</p>
+   <div class="tip">Para sonar culto al hablar: usa el "ne" completo, encadena ideas con 'toutefois' y 'par conséquent', y prefiere 'nous' a 'on' en contexto formal.</div>
+  `,
+  vocab:[
+    {w:"néanmoins", ipa:"/neɑ̃mwɛ̃/", tr:"no obstante", ex:"C'est cher; néanmoins, j'achète.", exTr:"Es caro; no obstante, lo compro."},
+    {w:"en revanche", ipa:"/ɑ̃ ʁəˈvɑ̃ʃ/", tr:"en cambio", ex:"Lui oui, en revanche moi non.", exTr:"Él sí, en cambio yo no."},
+    {w:"par conséquent", ipa:"/paʁ kɔ̃seˈkɑ̃/", tr:"por consiguiente", ex:"Il pleut, par conséquent je reste.", exTr:"Llueve, por consiguiente me quedo."},
+    {w:"en cuisinant", ipa:"/ɑ̃ kɥizinɑ̃/", tr:"cocinando (mientras)", ex:"Il chante en cuisinant.", exTr:"Canta mientras cocina."},
+    {w:"toutefois", ipa:"/tutˈfwa/", tr:"sin embargo", ex:"Toutefois, il a raison.", exTr:"Sin embargo, tiene razón."},
+    {w:"par ailleurs", ipa:"/paʁ aˈjœʁ/", tr:"por otra parte", ex:"Par ailleurs, c'est utile.", exTr:"Por otra parte, es útil."},
+  ],
+  exercises:[
+    {t:"mc", q:"Versión soutenue de 'Je pige pas':", opts:["Je capte pas","Je ne saisis pas"], a:1, why:"'Ne saisis pas' con 'ne' completo es registro culto."},
+    {t:"fill", q:"Il pleut, ___ conséquent je reste.", a:"par", why:"'Par conséquent' = por consiguiente."},
+    {t:"translate", q:"Canta mientras cocina.", a:"il chante en cuisinant", why:"Gérondif: en + participio presente."},
+    {t:"mc", q:"'Or' como conector significa:", opts:["ahora bien (giro del razonamiento)","o (opción)"], a:0, why:"'Or' introduce un giro lógico, no es 'o'."},
+    {t:"speak", target:"Toutefois, en révisant chaque jour, on progresse rapidement."},
+  ]
+ },
+],
+};
+
+/* =================================================================
+   DICCIONARIO multilingüe (ES · EN · PT · FR)
+   Agrega entradas copiando el formato.
+   ================================================================= */
+const DICT = [
+  {es:"hola", en:"hello", pt:"olá", fr:"bonjour", ipa:{en:"/həˈloʊ/",pt:"/oˈla/",fr:"/bɔ̃ˈʒuʁ/"}},
+  {es:"gracias", en:"thank you", pt:"obrigado/a", fr:"merci", ipa:{en:"/θæŋk juː/",pt:"/obɾiˈɡadu/",fr:"/mɛʁˈsi/"}},
+  {es:"por favor", en:"please", pt:"por favor", fr:"s'il vous plaît", ipa:{en:"/pliːz/",pt:"/poʁ faˈvoʁ/",fr:"/sil vu plɛ/"}},
+  {es:"sí", en:"yes", pt:"sim", fr:"oui", ipa:{en:"/jɛs/",pt:"/sĩ/",fr:"/wi/"}},
+  {es:"no", en:"no", pt:"não", fr:"non", ipa:{en:"/noʊ/",pt:"/nɐ̃w̃/",fr:"/nɔ̃/"}},
+  {es:"agua", en:"water", pt:"água", fr:"eau", ipa:{en:"/ˈwɔːtər/",pt:"/ˈaɡwɐ/",fr:"/o/"}},
+  {es:"comida", en:"food", pt:"comida", fr:"nourriture", ipa:{en:"/fuːd/",pt:"/koˈmidɐ/",fr:"/nu.ʁi.tyʁ/"}},
+  {es:"casa", en:"house", pt:"casa", fr:"maison", ipa:{en:"/haʊs/",pt:"/ˈkazɐ/",fr:"/mɛˈzɔ̃/"}},
+  {es:"amigo", en:"friend", pt:"amigo", fr:"ami", ipa:{en:"/frɛnd/",pt:"/aˈmiɡu/",fr:"/aˈmi/"}},
+  {es:"amor", en:"love", pt:"amor", fr:"amour", ipa:{en:"/lʌv/",pt:"/aˈmoʁ/",fr:"/aˈmuʁ/"}},
+  {es:"trabajo", en:"work / job", pt:"trabalho", fr:"travail", ipa:{en:"/wɜːrk/",pt:"/tɾaˈbaʎu/",fr:"/tʁaˈvaj/"}},
+  {es:"dinero", en:"money", pt:"dinheiro", fr:"argent", ipa:{en:"/ˈmʌni/",pt:"/dʒiˈɲejɾu/",fr:"/aʁˈʒɑ̃/"}},
+  {es:"tiempo (hora)", en:"time", pt:"tempo", fr:"temps", ipa:{en:"/taɪm/",pt:"/ˈtẽpu/",fr:"/tɑ̃/"}},
+  {es:"hoy", en:"today", pt:"hoje", fr:"aujourd'hui", ipa:{en:"/təˈdeɪ/",pt:"/ˈoʒi/",fr:"/oʒuʁˈdɥi/"}},
+  {es:"mañana", en:"tomorrow", pt:"amanhã", fr:"demain", ipa:{en:"/təˈmɒroʊ/",pt:"/amaˈɲɐ̃/",fr:"/dəˈmɛ̃/"}},
+  {es:"ayer", en:"yesterday", pt:"ontem", fr:"hier", ipa:{en:"/ˈjɛstərdeɪ/",pt:"/ˈõtẽj/",fr:"/jɛʁ/"}},
+  {es:"grande", en:"big", pt:"grande", fr:"grand", ipa:{en:"/bɪɡ/",pt:"/ˈɡɾɐ̃dʒi/",fr:"/ɡʁɑ̃/"}},
+  {es:"pequeño", en:"small", pt:"pequeno", fr:"petit", ipa:{en:"/smɔːl/",pt:"/peˈkenu/",fr:"/pəˈti/"}},
+  {es:"bueno", en:"good", pt:"bom", fr:"bon", ipa:{en:"/ɡʊd/",pt:"/bõ/",fr:"/bɔ̃/"}},
+  {es:"malo", en:"bad", pt:"mau / ruim", fr:"mauvais", ipa:{en:"/bæd/",pt:"/maw/",fr:"/moˈvɛ/"}},
+  {es:"comer", en:"to eat", pt:"comer", fr:"manger", ipa:{en:"/iːt/",pt:"/koˈmeʁ/",fr:"/mɑ̃ˈʒe/"}},
+  {es:"beber", en:"to drink", pt:"beber", fr:"boire", ipa:{en:"/drɪŋk/",pt:"/beˈbeʁ/",fr:"/bwaʁ/"}},
+  {es:"ir", en:"to go", pt:"ir", fr:"aller", ipa:{en:"/ɡoʊ/",pt:"/iʁ/",fr:"/aˈle/"}},
+  {es:"querer", en:"to want", pt:"querer", fr:"vouloir", ipa:{en:"/wɒnt/",pt:"/keˈɾeʁ/",fr:"/vuˈlwaʁ/"}},
+  {es:"poder", en:"can / to be able", pt:"poder", fr:"pouvoir", ipa:{en:"/kæn/",pt:"/poˈdeʁ/",fr:"/puˈvwaʁ/"}},
+  {es:"hablar", en:"to speak", pt:"falar", fr:"parler", ipa:{en:"/spiːk/",pt:"/faˈlaʁ/",fr:"/paʁˈle/"}},
+  {es:"entender", en:"to understand", pt:"entender", fr:"comprendre", ipa:{en:"/ʌndərˈstænd/",pt:"/ẽtẽˈdeʁ/",fr:"/kɔ̃ˈpʁɑ̃dʁ/"}},
+  {es:"ayuda", en:"help", pt:"ajuda", fr:"aide", ipa:{en:"/hɛlp/",pt:"/aˈʒudɐ/",fr:"/ɛd/"}},
+  {es:"baño", en:"bathroom / restroom", pt:"banheiro", fr:"toilettes", ipa:{en:"/ˈbæθruːm/",pt:"/baˈɲejɾu/",fr:"/twaˈlɛt/"}},
+  {es:"aeropuerto", en:"airport", pt:"aeroporto", fr:"aéroport", ipa:{en:"/ˈɛərpɔːrt/",pt:"/aeɾoˈpoʁtu/",fr:"/aeʁoˈpɔʁ/"}},
+  {es:"estación", en:"station", pt:"estação", fr:"gare", ipa:{en:"/ˈsteɪʃən/",pt:"/estaˈsɐ̃w̃/",fr:"/ɡaʁ/"}},
+  {es:"izquierda", en:"left", pt:"esquerda", fr:"gauche", ipa:{en:"/lɛft/",pt:"/esˈkeʁdɐ/",fr:"/ɡoʃ/"}},
+  {es:"derecha", en:"right", pt:"direita", fr:"droite", ipa:{en:"/raɪt/",pt:"/dʒiˈɾejtɐ/",fr:"/dʁwat/"}},
+  {es:"cuánto cuesta", en:"how much is it", pt:"quanto custa", fr:"combien ça coûte", ipa:{en:"/haʊ mʌtʃ ɪz ɪt/",pt:"/ˈkwɐ̃tu ˈkustɐ/",fr:"/kɔ̃bjɛ̃ sa kut/"}},
+  {es:"la cuenta", en:"the bill / check", pt:"a conta", fr:"l'addition", ipa:{en:"/ðə bɪl/",pt:"/a ˈkõtɐ/",fr:"/ladiˈsjɔ̃/"}},
+  {es:"perdón / disculpe", en:"excuse me / sorry", pt:"desculpe / com licença", fr:"pardon / excusez-moi", ipa:{en:"/ɪkˈskjuːz miː/",pt:"/desˈkuwpi/",fr:"/paʁˈdɔ̃/"}},
+  {es:"no entiendo", en:"I don't understand", pt:"não entendo", fr:"je ne comprends pas", ipa:{en:"/aɪ doʊnt ʌndərˈstænd/",pt:"/nɐ̃w̃ ẽˈtẽdu/",fr:"/ʒə nə kɔ̃ˈpʁɑ̃ pa/"}},
+  {es:"gato", en:"cat", pt:"gato", fr:"chat", ipa:{en:"/kæt/",pt:"/ˈɡatu/",fr:"/ʃa/"}},
+  {es:"perro", en:"dog", pt:"cachorro / cão", fr:"chien", ipa:{en:"/dɔːɡ/",pt:"/kaˈʃoʁu/",fr:"/ʃjɛ̃/"}},
+  {es:"día", en:"day", pt:"dia", fr:"jour", ipa:{en:"/deɪ/",pt:"/ˈdʒiɐ/",fr:"/ʒuʁ/"}},
+  {es:"noche", en:"night", pt:"noite", fr:"nuit", ipa:{en:"/naɪt/",pt:"/ˈnojtʃi/",fr:"/nɥi/"}},
+  {es:"feliz", en:"happy", pt:"feliz", fr:"heureux", ipa:{en:"/ˈhæpi/",pt:"/feˈlis/",fr:"/œˈʁø/"}},
+  {es:"rápido", en:"fast / quick", pt:"rápido", fr:"rapide", ipa:{en:"/fæst/",pt:"/ˈʁapidu/",fr:"/ʁaˈpid/"}},
+  {es:"por qué", en:"why", pt:"por quê", fr:"pourquoi", ipa:{en:"/waɪ/",pt:"/poʁ ˈke/",fr:"/puʁˈkwa/"}},
+  {es:"dónde", en:"where", pt:"onde", fr:"où", ipa:{en:"/wɛr/",pt:"/ˈõdʒi/",fr:"/u/"}},
+  {es:"cuando", en:"when", pt:"quando", fr:"quand", ipa:{en:"/wɛn/",pt:"/ˈkwɐ̃du/",fr:"/kɑ̃/"}},
+];
+
+/* =================================================================
+   JERGA / ARGOT DE CALLE  (con notas de región y registro)
+   ================================================================= */
+const SLANG = [
+  {
+    concept:"Policía", es:"tombo, chapa, paco (Ecuador/regional)",
+    en:[{w:"cop",n:"neutral-informal"},{w:"the cops",n:"la policía"},{w:"po-po / popo",n:"muy coloquial (EE.UU.)"},{w:"five-o",n:"jerga (EE.UU.)"},{w:"the fuzz",n:"anticuado"},{w:"bobby",n:"Reino Unido"}],
+    pt:[{w:"polícia",n:"neutral"},{w:"tira",n:"Brasil, informal"},{w:"gambé",n:"Brasil, muy coloquial"},{w:"os home",n:"jerga (as in 'los manes')"},{w:"bófia",n:"Portugal"}],
+    fr:[{w:"flic",n:"muy común, informal"},{w:"keuf",n:"verlan (jerga jóvenes)"},{w:"poulet",n:"literal 'pollo', despectivo"},{w:"la police",n:"neutral"}],
+    warn:"'po-po', 'gambé' o 'poulet' pueden sonar despectivos según el contexto. Úsalos con confianza, no ante un agente."
+  },
+  {
+    concept:"Amigo / compa", es:"pana, ñaño, brother (Ecuador)",
+    en:[{w:"buddy / pal",n:"neutral (EE.UU.)"},{w:"dude / bro",n:"muy común"},{w:"mate",n:"Reino Unido/Australia"},{w:"homie",n:"jerga urbana"}],
+    pt:[{w:"amigo",n:"neutral"},{w:"cara",n:"'tipo/tío', Brasil"},{w:"mano",n:"'bro', Brasil"},{w:"parceiro / parça",n:"compinche"},{w:"véio",n:"'viejo', cariñoso"}],
+    fr:[{w:"pote",n:"muy común"},{w:"mec",n:"'tipo/tío'"},{w:"gars",n:"'chico'"},{w:"frérot",n:"'hermanito', jerga"}],
+    warn:""
+  },
+  {
+    concept:"Dinero / plata", es:"plata, lana, billete",
+    en:[{w:"cash",n:"efectivo"},{w:"bucks",n:"dólares (10 bucks)"},{w:"dough",n:"jerga"},{w:"bread",n:"jerga anticuada"},{w:"quid",n:"libras (Reino Unido)"}],
+    pt:[{w:"dinheiro",n:"neutral"},{w:"grana",n:"muy común, Brasil"},{w:"bufunfa",n:"jerga"},{w:"tutu",n:"jerga"}],
+    fr:[{w:"fric",n:"muy común"},{w:"thune",n:"jerga"},{w:"blé",n:"literal 'trigo', jerga"},{w:"pognon",n:"jerga"}],
+    warn:""
+  },
+  {
+    concept:"Genial / chévere", es:"chévere, bacán, brutal (Ecuador)",
+    en:[{w:"cool",n:"universal"},{w:"awesome",n:"EE.UU., muy común"},{w:"sick",n:"jerga = 'brutal'"},{w:"class",n:"Reino Unido/Irlanda"},{w:"lit",n:"jerga joven"}],
+    pt:[{w:"legal",n:"universal, Brasil"},{w:"maneiro",n:"'chévere'"},{w:"massa",n:"'genial'"},{w:"top",n:"'lo máximo'"},{w:"da hora",n:"'de lo mejor'"}],
+    fr:[{w:"cool",n:"universal"},{w:"génial",n:"'genial'"},{w:"top",n:"'lo máximo'"},{w:"ouf",n:"verlan de 'fou', 'de locos'"}],
+    warn:""
+  },
+  {
+    concept:"Estar borracho", es:"estar chumado, prendido (Ecuador)",
+    en:[{w:"drunk",n:"neutral"},{w:"wasted",n:"muy borracho"},{w:"tipsy",n:"achispado"},{w:"hammered",n:"jerga fuerte"},{w:"buzzed",n:"con la primera copa"}],
+    pt:[{w:"bêbado",n:"neutral"},{w:"chapado",n:"jerga"},{w:"de porre",n:"'de borrachera'"},{w:"mamado",n:"muy coloquial"}],
+    fr:[{w:"bourré",n:"muy común"},{w:"ivre",n:"formal"},{w:"pété",n:"jerga"},{w:"beurré",n:"jerga"}],
+    warn:""
+  },
+  {
+    concept:"Trabajo / laburo", es:"chamba, camello (regional)",
+    en:[{w:"job",n:"neutral"},{w:"gig",n:"trabajo temporal"},{w:"the grind",n:"'el ajetreo'"},{w:"9 to 5",n:"trabajo de oficina"}],
+    pt:[{w:"trabalho",n:"neutral"},{w:"trampo",n:"muy común, Brasil"},{w:"bico",n:"'changa', trabajito"},{w:"job",n:"anglicismo usado"}],
+    fr:[{w:"boulot",n:"muy común"},{w:"taf",n:"jerga"},{w:"job",n:"anglicismo"},{w:"turbin",n:"anticuado"}],
+    warn:""
+  },
+  {
+    concept:"¡Qué chévere/increíble! (asombro)", es:"¡qué nota!, ¡bacán!",
+    en:[{w:"No way!",n:"'¡no puede ser!'"},{w:"That's insane!",n:"'¡es una locura!'"},{w:"Awesome!",n:"'¡genial!'"},{w:"Damn!",n:"informal, sorpresa"}],
+    pt:[{w:"Que massa!",n:"'¡qué genial!'"},{w:"Nossa!",n:"'¡guau!' (de Nossa Senhora)"},{w:"Caramba!",n:"sorpresa suave"},{w:"Que loucura!",n:"'¡qué locura!'"}],
+    fr:[{w:"C'est ouf!",n:"'¡es de locos!'"},{w:"La vache!",n:"'¡vaca!' = ¡guau!"},{w:"Génial!",n:"'¡genial!'"},{w:"Grave!",n:"'¡totalmente!'"}],
+    warn:""
+  },
+  {
+    concept:"Comida rica / comer", es:"papear, jamar",
+    en:[{w:"grub",n:"'comida', jerga"},{w:"to chow down",n:"'zamparse'"},{w:"munchies",n:"antojo de picar"},{w:"yummy",n:"'rico'"}],
+    pt:[{w:"rango",n:"'comida', Brasil"},{w:"papar",n:"'jamar'"},{w:"boia",n:"'comida', jerga"},{w:"gostoso",n:"'delicioso'"}],
+    fr:[{w:"bouffe",n:"'comida', muy común"},{w:"bouffer",n:"'jamar'"},{w:"miam",n:"'ñam'"},{w:"un resto",n:"'un restaurante'"}],
+    warn:""
+  },
+];
+
+</script>
+<script>
+/* ============================================================
+   TROSKYTALK — Lógica de la app (sin dependencias externas)
+   ============================================================ */
+
+/* ---------- Almacenamiento (guarda progreso; si no puede, usa memoria) ---------- */
+const Store = (()=>{
+  let mem = {};
+  let ok = false;
+  try { const k="__t"; localStorage.setItem(k,"1"); localStorage.removeItem(k); ok=true; } catch(e){ ok=false; }
+  return {
+    get(k, def){
+      try{ if(ok){ const v=localStorage.getItem(k); return v==null?def:JSON.parse(v);} }catch(e){}
+      return (k in mem)?mem[k]:def;
+    },
+    set(k,v){
+      try{ if(ok){ localStorage.setItem(k, JSON.stringify(v)); return; } }catch(e){}
+      mem[k]=v;
+    }
+  };
+})();
+
+let progress = Store.get("progress", {});      // { lessonId: {done:true, score:0-100} }
+let settings = Store.get("settings", { accents:{en:"en-US",pt:"pt-BR",fr:"fr-FR"} });
+function saveProgress(){ Store.set("progress", progress); }
+function saveSettings(){ Store.set("settings", settings); }
+
+/* ---------- Texto a voz (pronunciación) ---------- */
+const TTS = (()=>{
+  let voices = [];
+  function load(){ voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; }
+  if(window.speechSynthesis){ load(); speechSynthesis.onvoiceschanged = load; }
+  function pick(langCode){
+    if(!voices.length) load();
+    let v = voices.find(v=>v.lang && v.lang.toLowerCase()===langCode.toLowerCase());
+    if(!v) v = voices.find(v=>v.lang && v.lang.toLowerCase().startsWith(langCode.slice(0,2)));
+    return v||null;
+  }
+  return {
+    speak(text, langCode, rate=.92){
+      if(!window.speechSynthesis){ toast("Este navegador no tiene voz. Prueba en Chrome."); return null; }
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const v = pick(langCode); if(v) u.voice=v;
+      u.lang = langCode; u.rate = rate; u.pitch = 1;
+      speechSynthesis.speak(u);
+      return u;
+    },
+    stop(){ if(window.speechSynthesis) speechSynthesis.cancel(); },
+    available(){ return !!window.speechSynthesis; }
+  };
+})();
+
+/* Botón de audio reutilizable con onda animada */
+function sayBtn(text, langKey, label){
+  const lc = settings.accents[langKey] || LANGS[langKey].tts;
+  const safe = String(text).replace(/"/g,'&quot;');
+  return `<button class="say" onclick="playSay(this,'${safe}','${lc}')">
+    <span class="spk">🔊</span>
+    <span class="wf"><i></i><i></i><i></i><i></i><i></i></span>
+    ${label?`<span>${label}</span>`:''}
+  </button>`;
+}
+function playSay(btn, text, lc){
+  document.querySelectorAll('.say.playing').forEach(b=>b.classList.remove('playing'));
+  btn.classList.add('playing');
+  const u = TTS.speak(text, lc);
+  if(u){ u.onend = ()=>btn.classList.remove('playing'); u.onerror=()=>btn.classList.remove('playing'); }
+  else btn.classList.remove('playing');
+  setTimeout(()=>btn.classList.remove('playing'), 6000);
+}
+
+/* ---------- Reconocimiento de voz (dictado hablado / pronunciación) ---------- */
+const STT = (()=>{
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  return {
+    supported: !!SR,
+    listen(langCode, onResult, onEnd){
+      if(!SR){ toast("El reconocimiento de voz funciona mejor en Chrome de escritorio o Android."); onEnd&&onEnd(); return null; }
+      const r = new SR();
+      r.lang = langCode; r.interimResults = false; r.maxAlternatives = 3;
+      r.onresult = e=>{
+        const alts = [];
+        for(let i=0;i<e.results[0].length;i++) alts.push(e.results[0][i].transcript);
+        onResult(alts);
+      };
+      r.onerror = ()=>{ onEnd&&onEnd(); };
+      r.onend = ()=>{ onEnd&&onEnd(); };
+      r.start();
+      return r;
+    }
+  };
+})();
+
+/* ---------- Grabadora de voz (grabar y escucharte) ---------- */
+const Recorder = (()=>{
+  let mediaRec=null, chunks=[], stream=null;
+  return {
+    supported: !!(navigator.mediaDevices && window.MediaRecorder),
+    async start(){
+      stream = await navigator.mediaDevices.getUserMedia({audio:true});
+      chunks=[]; mediaRec = new MediaRecorder(stream);
+      mediaRec.ondataavailable = e=>{ if(e.data.size) chunks.push(e.data); };
+      mediaRec.start();
+    },
+    stop(){
+      return new Promise(res=>{
+        if(!mediaRec){ res(null); return; }
+        mediaRec.onstop = ()=>{
+          const blob = new Blob(chunks, {type:'audio/webm'});
+          if(stream) stream.getTracks().forEach(t=>t.stop());
+          res(URL.createObjectURL(blob));
+        };
+        mediaRec.stop();
+      });
+    }
+  };
+})();
+
+/* ---------- Utilidades ---------- */
+function norm(s, keepAccents=true){
+  s = String(s).toLowerCase().trim().replace(/[.,!?;:"'¡¿()]/g,'').replace(/\s+/g,' ');
+  if(!keepAccents) s = s.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  return s;
+}
+function answersMatch(user, answer, accept=[]){
+  const u = norm(user);
+  const set = [answer, ...(accept||[])].map(a=>norm(a));
+  if(set.includes(u)) return "ok";
+  const uNoAcc = norm(user,false);
+  const setNoAcc = [answer, ...(accept||[])].map(a=>norm(a,false));
+  if(setNoAcc.includes(uNoAcc)) return "accent"; // correcto salvo tildes/acentos
+  return "no";
+}
+function toast(msg){
+  const t=document.createElement('div'); t.className='toast'; t.textContent=msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(), 2200);
+}
+function langProgress(key){
+  const list = COURSES[key]||[];
+  if(!list.length) return 0;
+  const done = list.filter(l=>progress[l.id]&&progress[l.id].done).length;
+  return Math.round(done/list.length*100);
+}
+function setAccent(key){ document.documentElement.style.setProperty('--accent', LANGS[key].color); }
+function clearAccent(){ document.documentElement.style.setProperty('--accent', 'var(--brand)'); }
+
+/* ---------- Router ---------- */
+let state = { tab:"home", lang:null, lessonId:null };
+const app = document.getElementById('app');
+
+function go(tab, extra={}){
+  state = Object.assign({tab}, extra);
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on', b.dataset.tab===tab));
+  TTS.stop();
+  render();
+  window.scrollTo(0,0);
+}
+document.getElementById('tabs').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  clearAccent(); go(b.dataset.tab);
+});
+
+/* Selector de acento de voz */
+function openAccentModal(){
+  const keys = Object.keys(LANGS);
+  let html = `<div class="card"><div class="eyebrow">Acento de las voces</div>`;
+  keys.forEach(k=>{
+    html += `<div style="margin:10px 0 6px;font-weight:700">${LANGS[k].flag} ${LANGS[k].name}</div><div class="seg">`;
+    LANGS[k].accents.forEach(a=>{
+      const on = settings.accents[k]===a.code?'on':'';
+      html += `<button class="${on}" onclick="chooseAccent('${k}','${a.code}')">${a.label}</button>`;
+    });
+    html += `</div>`;
+  });
+  html += `<p class="muted" style="font-size:13px;margin-top:14px">Las voces dependen de las que tenga instaladas tu dispositivo. En Chrome y en móviles suele haber varias.</p>
+   <button class="btn block" style="margin-top:8px" onclick="closeModal()">Listo</button></div>`;
+  openModal(html);
+}
+document.getElementById('accentBtn').addEventListener('click', openAccentModal);
+function chooseAccent(k,code){ settings.accents[k]=code; saveSettings(); toast("Acento actualizado"); openAccentModal(); }
+
+/* Modal simple */
+function openModal(html){
+  let m = document.getElementById('modal');
+  if(!m){ m=document.createElement('div'); m.id='modal';
+    m.style.cssText='position:fixed;inset:0;z-index:80;background:rgba(20,20,35,.5);display:flex;align-items:flex-end;justify-content:center;padding:0';
+    m.addEventListener('click',e=>{ if(e.target===m) closeModal(); });
+    document.body.appendChild(m);
+  }
+  m.innerHTML = `<div style="width:100%;max-width:820px;max-height:85vh;overflow:auto;background:var(--paper);border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))">${html}</div>`;
+  m.style.display='flex';
+}
+function closeModal(){ const m=document.getElementById('modal'); if(m) m.style.display='none'; }
+
+/* ============================================================
+   VISTAS
+   ============================================================ */
+function render(){
+  const t = state.tab;
+  if(t==="home") return viewHome();
+  if(t==="courses") return state.lessonId ? viewLesson() : (state.lang ? viewUnits() : viewCourses());
+  if(t==="dictation") return viewDictation();
+  if(t==="lab") return viewLab();
+  if(t==="dict") return viewDict();
+  if(t==="slang") return viewSlang();
+}
+
+/* ---------- INICIO ---------- */
+function viewHome(){
+  const totalLessons = Object.values(COURSES).reduce((a,l)=>a+l.length,0);
+  const doneLessons = Object.values(progress).filter(p=>p.done).length;
+  app.innerHTML = `
+   <div class="card hero">
+     <div class="eyebrow" style="color:rgba(255,255,255,.8)">Tu ruta de 0 a experto 🐾</div>
+     <h1>Aprende hablando.</h1>
+     <p>Inglés y portugués desde cero, francés en repaso. Teoría clara, pronunciación real, dictado y tu propia voz. Trosky te acompaña.</p>
+     <svg class="hero-cat" viewBox="0 0 64 64" aria-label="Trosky">
+       <path d="M14 22 L12 8 L28 18 Z" fill="#fff" stroke="#EBD7E4" stroke-width="1.5" stroke-linejoin="round"/>
+       <path d="M50 22 L52 8 L36 18 Z" fill="#fff" stroke="#EBD7E4" stroke-width="1.5" stroke-linejoin="round"/>
+       <path d="M16.5 18.5 L15.5 11.5 L24 16.5 Z" fill="#F7B9C4"/>
+       <path d="M47.5 18.5 L48.5 11.5 L40 16.5 Z" fill="#F7B9C4"/>
+       <ellipse cx="32" cy="37" rx="22" ry="19" fill="#fff" stroke="#EBD7E4" stroke-width="1.5"/>
+       <ellipse cx="18" cy="41" rx="4" ry="2.6" fill="#FBD3DA"/>
+       <ellipse cx="46" cy="41" rx="4" ry="2.6" fill="#FBD3DA"/>
+       <circle cx="24" cy="35" r="2.5" fill="#3A3550"/>
+       <circle cx="40" cy="35" r="2.5" fill="#3A3550"/>
+       <path d="M29 41 L35 41 L32 44.5 Z" fill="#EE7C93"/>
+       <path d="M32 44.5 Q29.5 47 27 46" fill="none" stroke="#C9A9B2" stroke-width="1.3" stroke-linecap="round"/>
+       <path d="M32 44.5 Q34.5 47 37 46" fill="none" stroke="#C9A9B2" stroke-width="1.3" stroke-linecap="round"/>
+       <g stroke="#E7D6E0" stroke-width="1.2" stroke-linecap="round">
+         <line x1="8" y1="37" x2="19" y2="38"/><line x1="8" y1="42" x2="19" y2="41"/>
+         <line x1="56" y1="37" x2="45" y2="38"/><line x1="56" y1="42" x2="45" y2="41"/>
+       </g></svg>
+   </div>
+
+   <div class="eyebrow">Tus idiomas</div>
+   <div class="lang-row" style="margin-bottom:16px">
+     ${Object.keys(LANGS).map(k=>{
+       const p = langProgress(k);
+       return `<button class="lang-card" onclick="clearAccent();go('courses',{lang:'${k}'})">
+         <div class="flag">${LANGS[k].flag}</div>
+         <div class="nm">${LANGS[k].name}</div>
+         <div class="bar"><i style="width:${p}%;background:${LANGS[k].color}"></i></div>
+         <div class="pct">${p}% completado</div>
+       </button>`;
+     }).join('')}
+   </div>
+
+   <div class="grid2" style="margin-bottom:16px">
+     <div class="stat"><div class="n">${doneLessons}/${totalLessons}</div><div class="l">Lecciones hechas</div></div>
+     <div class="stat"><div class="n">${DICT.length}</div><div class="l">Palabras en el diccionario</div></div>
+   </div>
+
+   <div class="eyebrow">Practica ya</div>
+   <div class="card tight" style="display:flex;gap:10px;align-items:center;cursor:pointer" onclick="go('dictation')">
+     <div style="font-size:26px">✍️</div><div style="flex:1"><b>Dictado</b><div class="muted" style="font-size:13px">Escucha y escribe lo que oyes</div></div><span class="chev">›</span>
+   </div>
+   <div class="card tight" style="display:flex;gap:10px;align-items:center;cursor:pointer" onclick="go('lab')">
+     <div style="font-size:26px">🎙️</div><div style="flex:1"><b>Laboratorio de voz</b><div class="muted" style="font-size:13px">Grábate y compara tu pronunciación</div></div><span class="chev">›</span>
+   </div>
+   <div class="card tight" style="display:flex;gap:10px;align-items:center;cursor:pointer" onclick="go('slang')">
+     <div style="font-size:26px">🗯️</div><div style="flex:1"><b>Jerga de calle</b><div class="muted" style="font-size:13px">Cómo se habla de verdad (tombo, flic, gambé...)</div></div><span class="chev">›</span>
+   </div>
+
+   <p class="muted center" style="font-size:12px;margin:18px 0 6px">
+     Tu progreso se guarda en este dispositivo. Para audio de voz usa Chrome o el navegador de tu móvil.
+   </p>
+  `;
+}
+
+/* ---------- CURSOS: elegir idioma ---------- */
+function viewCourses(){
+  clearAccent();
+  app.innerHTML = `
+   <div class="eyebrow">Cursos</div>
+   <h1 style="margin-bottom:14px">Elige un idioma</h1>
+   ${Object.keys(LANGS).map(k=>{
+     const p = langProgress(k); const n = (COURSES[k]||[]).length;
+     return `<div class="unit" onclick="go('courses',{lang:'${k}'})" style="cursor:pointer">
+       <div class="num" style="background:${LANGS[k].color}22;color:${LANGS[k].color};font-size:18px">${LANGS[k].flag}</div>
+       <div class="meta"><div class="t">${LANGS[k].name}</div><div class="s">${n} lecciones · ${p}% completado</div></div>
+       <span class="chev">›</span>
+     </div>`;
+   }).join('')}
+  `;
+}
+
+/* ---------- CURSOS: lista de unidades ---------- */
+function viewUnits(){
+  const key = state.lang; setAccent(key);
+  const list = COURSES[key]||[];
+  app.innerHTML = `
+   <button class="back" onclick="clearAccent();go('courses')">‹ Idiomas</button>
+   <h1>${LANGS[key].flag} ${LANGS[key].name}</h1>
+   <div class="muted" style="margin-bottom:16px">${list.length} lecciones · toca para empezar</div>
+   ${list.map((l,i)=>{
+     const done = progress[l.id]&&progress[l.id].done;
+     const sc = progress[l.id]?progress[l.id].score:null;
+     return `<div class="unit ${done?'done':''}" onclick="go('courses',{lang:'${key}',lessonId:'${l.id}'})" style="cursor:pointer">
+       <div class="num" ${done?'':`style="background:${LANGS[key].color}18;color:${LANGS[key].color}"`}>${done?'✓':(i+1)}</div>
+       <div class="meta">
+         <div class="t">${l.title} <span class="lvl-tag">${l.level}</span></div>
+         <div class="s">${l.subtitle}${sc!=null?` · último puntaje ${sc}%`:''}</div>
+       </div>
+       <span class="chev">›</span>
+     </div>`;
+   }).join('')}
+  `;
+}
+
+/* ---------- LECCIÓN (teoría + vocab + ejercicios) ---------- */
+function findLesson(){ return (COURSES[state.lang]||[]).find(l=>l.id===state.lessonId); }
+
+function viewLesson(){
+  const key = state.lang; setAccent(key);
+  const L = findLesson(); if(!L){ go('courses',{lang:key}); return; }
+  app.innerHTML = `
+   <button class="back" onclick="go('courses',{lang:'${key}'})">‹ ${LANGS[key].name}</button>
+   <h1>${L.title}</h1>
+   <div class="muted" style="margin-bottom:14px"><span class="lvl-tag">${L.level}</span> &nbsp;${L.subtitle}</div>
+
+   <div class="card theory">${L.theory}</div>
+
+   <div class="eyebrow">Vocabulario · toca 🔊 para oír</div>
+   <div class="card">
+     ${L.vocab.map(v=>`
+       <div class="voc">
+         <div style="flex:1;min-width:0">
+           <div><span class="w">${v.w}</span><span class="ipa">${v.ipa||''}</span></div>
+           <div class="tr">${v.tr}</div>
+           ${v.ex?`<div class="ex">“${v.ex}” — ${v.exTr||''}</div>`:''}
+         </div>
+         <div class="r">${sayBtn(v.ex||v.w, key)}</div>
+       </div>`).join('')}
+   </div>
+
+   <button class="btn block" onclick="startExercises()">Empezar ejercicios (${L.exercises.length}) →</button>
+   <div style="height:20px"></div>
+  `;
+}
+
+/* ---------- MOTOR DE EJERCICIOS ---------- */
+let ex = { i:0, correct:0, list:[], lessonId:null };
+function startExercises(){
+  const L = findLesson();
+  ex = { i:0, correct:0, list:L.exercises, lessonId:L.id };
+  renderExercise();
+}
+function renderExercise(){
+  const key = state.lang;
+  const L = findLesson();
+  if(ex.i >= ex.list.length) return finishExercises();
+  const q = ex.list[ex.i];
+  const pct = Math.round(ex.i/ex.list.length*100);
+  let body = "";
+
+  if(q.t==="mc" || q.t==="listen"){
+    const prompt = q.t==="listen"
+      ? `<p>Escucha y elige la respuesta correcta:</p>${sayBtn(q.say,key,'Reproducir')}`
+      : `<p style="font-size:17px;font-weight:600;white-space:pre-line">${q.q}</p>`;
+    body = `${prompt}<div style="margin-top:14px" id="opts">
+      ${q.opts.map((o,idx)=>`<button class="opt" onclick="answerMC(${idx})">${o}</button>`).join('')}
+    </div>`;
+  } else if(q.t==="fill" || q.t==="translate"){
+    const label = q.t==="translate" ? `Traduce al ${LANGS[key].name.toLowerCase()}:` : "Completa:";
+    body = `<p class="muted">${label}</p>
+      <p style="font-size:17px;font-weight:600;white-space:pre-line;margin:6px 0 12px">${q.q}</p>
+      <input class="inp" id="txt" placeholder="Escribe tu respuesta..." autocomplete="off"
+        onkeydown="if(event.key==='Enter')answerText()">
+      <button class="btn block" style="margin-top:12px" onclick="answerText()">Comprobar</button>`;
+  } else if(q.t==="speak"){
+    body = `<p class="muted">Lee en voz alta (toca el micrófono):</p>
+      <p style="font-size:20px;font-weight:700;margin:8px 0 4px">${q.target}</p>
+      ${sayBtn(q.target,key,'Escuchar modelo')}
+      <div id="speakArea" style="margin-top:16px">
+        <button class="btn block" onclick="startSpeak()">🎙️ Empezar a hablar</button>
+        <p class="muted" style="font-size:12px;margin-top:8px">${STT.supported?'Se comparará lo que digas con la frase.':'Tu navegador no soporta reconocimiento; puedes saltar este ejercicio.'}</p>
+      </div>`;
+  }
+
+  app.innerHTML = `
+   <button class="back" onclick="go('courses',{lang:'${key}',lessonId:'${L.id}'})">‹ Salir</button>
+   <div class="muted" style="font-size:13px;margin-bottom:6px">Ejercicio ${ex.i+1} de ${ex.list.length}</div>
+   <div class="progress"><i style="width:${pct}%"></i></div>
+   <div class="card">${body}</div>
+   ${q.t==="speak"?`<button class="btn sec block" onclick="nextExercise(true)">Saltar</button>`:''}
+   <div id="fb"></div>
+  `;
+}
+function showFeedback(ok, msg){
+  document.getElementById('fb').innerHTML =
+    `<div class="feedback ${ok?'ok':'no'}">${ok?'✅ ':'❌ '}${msg}</div>
+     <button class="btn block" style="margin-top:12px" onclick="nextExercise(${ok})">Continuar →</button>`;
+  document.getElementById('fb').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function answerMC(idx){
+  const q = ex.list[ex.i];
+  const opts = document.querySelectorAll('#opts .opt');
+  opts.forEach(o=>o.style.pointerEvents='none');
+  opts[idx].classList.add(idx===q.a?'correct':'wrong');
+  if(idx!==q.a) opts[q.a].classList.add('correct');
+  showFeedback(idx===q.a, (idx===q.a?'¡Correcto! ':'Casi. ')+(q.why||''));
+}
+function answerText(){
+  const q = ex.list[ex.i];
+  const val = document.getElementById('txt').value;
+  if(!val.trim()) return;
+  const res = answersMatch(val, q.a, q.accept);
+  if(res==="ok") showFeedback(true, '¡Correcto! '+(q.why||''));
+  else if(res==="accent") showFeedback(true, `Bien, solo cuida los acentos. Respuesta: “${q.a}”. ${q.why||''}`);
+  else showFeedback(false, `La respuesta era: “${q.a}”. ${q.why||''}`);
+}
+function startSpeak(){
+  const q = ex.list[ex.i];
+  const key = state.lang; const lc = settings.accents[key]||LANGS[key].tts;
+  const area = document.getElementById('speakArea');
+  area.innerHTML = `<div class="center"><span class="rec-dot"></span> <b>Escuchando...</b> di la frase ahora</div>`;
+  STT.listen(lc, (alts)=>{
+    const target = norm(q.target,false);
+    const got = alts.map(a=>norm(a,false));
+    const hit = got.some(g=>g===target) || got.some(g=> similarity(g,target)>0.8 );
+    const best = alts[0]||"(nada)";
+    if(hit) showFeedback(true, `¡Excelente pronunciación! Se entendió: “${best}”.`);
+    else showFeedback(false, `Se escuchó: “${best}”. Objetivo: “${q.target}”. Vuelve a intentarlo escuchando el modelo.`);
+  }, ()=>{ /* onEnd */ });
+}
+function similarity(a,b){ // Jaccard de palabras, rápido y suficiente
+  const A=new Set(a.split(' ')), B=new Set(b.split(' '));
+  const inter=[...A].filter(x=>B.has(x)).length; const uni=new Set([...A,...B]).size;
+  return uni? inter/uni : 0;
+}
+function nextExercise(wasCorrect){
+  if(wasCorrect) ex.correct++;
+  ex.i++;
+  renderExercise();
+}
+function finishExercises(){
+  const key = state.lang; const L = findLesson();
+  const score = Math.round(ex.correct/ex.list.length*100);
+  progress[L.id] = { done:true, score };
+  saveProgress();
+  const stars = score>=80?'🌟🌟🌟':score>=50?'🌟🌟':'🌟';
+  app.innerHTML = `
+   <div class="card center" style="padding:30px 18px">
+     <div style="font-size:52px">${score>=80?'🎉':'💪'}</div>
+     <h1 style="margin:10px 0 4px">${stars}</h1>
+     <p style="font-size:20px;font-weight:700">${ex.correct} / ${ex.list.length} correctas (${score}%)</p>
+     <p class="muted">${score>=80?'¡Dominas esta lección!':'Vas bien. Repítela para afianzar.'}</p>
+     <div class="btn-row" style="justify-content:center;margin-top:18px">
+       <button class="btn" onclick="startExercises()">Repetir</button>
+       <button class="btn sec" onclick="go('courses',{lang:'${key}'})">Otras lecciones</button>
+     </div>
+   </div>
+  `;
+}
+
+/* ---------- DICTADO ---------- */
+let dict_state = { lang:"en", i:0 };
+function dictationBank(key){
+  // Reúne todas las frases de ejemplo del idioma como banco de dictado
+  const bank=[];
+  (COURSES[key]||[]).forEach(l=> l.vocab.forEach(v=>{ if(v.ex) bank.push({text:v.ex, tr:v.exTr||''}); }));
+  return bank;
+}
+function viewDictation(){
+  const key = dict_state.lang; setAccent(key);
+  const bank = dictationBank(key);
+  const item = bank[dict_state.i % bank.length];
+  app.innerHTML = `
+   <div class="eyebrow">Dictado</div>
+   <h1>Escucha y escribe</h1>
+   <div class="seg" style="margin:6px 0 16px">
+     ${Object.keys(LANGS).map(k=>`<button class="${k===key?'on':''}" onclick="setDictLang('${k}')">${LANGS[k].flag} ${LANGS[k].name}</button>`).join('')}
+   </div>
+   <div class="card">
+     <p class="muted">Toca para oír la frase (puedes repetir):</p>
+     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px">
+       ${sayBtn(item.text,key,'Normal')}
+       <button class="say" onclick="playSay(this,'${item.text.replace(/"/g,'&quot;')}','${settings.accents[key]||LANGS[key].tts}');" title="lento">🐢 Lento</button>
+     </div>
+     <input class="inp" id="dtxt" style="margin-top:14px" placeholder="Escribe lo que escuchas..." autocomplete="off"
+       onkeydown="if(event.key==='Enter')checkDictation()">
+     <button class="btn block" style="margin-top:12px" onclick="checkDictation()">Comprobar</button>
+     <div id="dfb"></div>
+   </div>
+   <p class="muted center" style="font-size:12px">Frase ${(dict_state.i % bank.length)+1} de ${bank.length}</p>
+  `;
+  // botón lento: sobreescribe rate
+  const slow = app.querySelectorAll('.say')[1];
+  if(slow){ slow.onclick = function(){ document.querySelectorAll('.say.playing').forEach(b=>b.classList.remove('playing')); this.classList.add('playing'); const u=TTS.speak(item.text, settings.accents[key]||LANGS[key].tts, .6); if(u){u.onend=()=>this.classList.remove('playing');} setTimeout(()=>this.classList.remove('playing'),8000); }; }
+}
+function setDictLang(k){ dict_state.lang=k; dict_state.i=0; viewDictation(); }
+function checkDictation(){
+  const key = dict_state.lang;
+  const bank = dictationBank(key);
+  const item = bank[dict_state.i % bank.length];
+  const val = document.getElementById('dtxt').value;
+  if(!val.trim()) return;
+  const res = answersMatch(val, item.text);
+  const fb = document.getElementById('dfb');
+  if(res==="ok" || res==="accent"){
+    fb.innerHTML = `<div class="feedback ok">✅ ${res==='accent'?'¡Bien! (revisa acentos)':'¡Perfecto!'}<br><b>${item.text}</b><br><span class="muted">${item.tr}</span></div>
+      <button class="btn block" style="margin-top:12px" onclick="dict_state.i++;viewDictation()">Siguiente →</button>`;
+  } else {
+    fb.innerHTML = `<div class="feedback no">❌ Casi. Escribiste:<br>“${val}”<br><br>Correcto:<br><b>${item.text}</b><br><span class="muted">${item.tr}</span></div>
+      <button class="btn block" style="margin-top:12px" onclick="viewDictation()">Reintentar</button>
+      <button class="btn sec block" style="margin-top:8px" onclick="dict_state.i++;viewDictation()">Saltar →</button>`;
+  }
+  fb.scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+/* ---------- LABORATORIO DE VOZ (grabar / escucharte / comparar) ---------- */
+let lab_state = { lang:"en", phrase:"", recURL:null, recording:false };
+function labBank(key){
+  const bank=[];
+  (COURSES[key]||[]).forEach(l=> l.vocab.forEach(v=>{ if(v.ex) bank.push(v.ex); }));
+  return bank;
+}
+function viewLab(){
+  const key = lab_state.lang; setAccent(key);
+  const bank = labBank(key);
+  if(!lab_state.phrase || !bank.includes(lab_state.phrase)) lab_state.phrase = bank[0];
+  const p = lab_state.phrase;
+  app.innerHTML = `
+   <div class="eyebrow">Laboratorio de voz</div>
+   <h1>Grábate y compárate</h1>
+   <div class="seg" style="margin:6px 0 16px">
+     ${Object.keys(LANGS).map(k=>`<button class="${k===key?'on':''}" onclick="setLabLang('${k}')">${LANGS[k].flag} ${LANGS[k].name}</button>`).join('')}
+   </div>
+   <div class="card">
+     <p class="muted">Frase para practicar:</p>
+     <p style="font-size:20px;font-weight:700;margin:6px 0 10px">${p}</p>
+     ${sayBtn(p,key,'Escuchar modelo')}
+     <button class="btn sec sm" onclick="labShuffle()" style="margin-left:6px">↻ Otra frase</button>
+
+     <div class="rec-visual" id="recVis" style="opacity:.25">${'<i></i>'.repeat(14)}</div>
+
+     ${lab_state.recording
+       ? `<button class="btn block" style="background:var(--bad)" onclick="labStop()"><span class="rec-dot"></span> Detener grabación</button>`
+       : `<button class="btn block" onclick="labStart()">🎙️ Grabar mi voz</button>`}
+
+     ${lab_state.recURL ? `
+       <div style="margin-top:14px" class="card tight">
+         <div class="eyebrow" style="margin-bottom:6px">Tu grabación</div>
+         <audio controls src="${lab_state.recURL}" style="width:100%"></audio>
+         <div class="btn-row" style="margin-top:10px">
+           ${sayBtn(p,key,'▶ Modelo otra vez')}
+           <button class="btn ghost sm" onclick="labStart()">Regrabar</button>
+         </div>
+         <p class="muted" style="font-size:12px;margin-top:8px">Escucha el modelo y tu voz seguidos. ¿Coinciden las vocales y el ritmo?</p>
+       </div>` : ''}
+   </div>
+   ${STT.supported ? `
+   <div class="card">
+     <div class="eyebrow">Prueba de reconocimiento</div>
+     <p class="muted" style="font-size:13.5px">Di la frase y la app te dice si se entendió correctamente.</p>
+     <button class="btn sec block" onclick="labRecognize()">🗣️ Comprobar pronunciación</button>
+     <div id="labRec"></div>
+   </div>`:''}
+   ${!Recorder.supported ? `<p class="warnbox">Tu navegador no permite grabar audio. Prueba en Chrome o en el navegador de tu móvil y da permiso al micrófono.</p>`:''}
+  `;
+  if(lab_state.recording) animateRec();
+}
+function setLabLang(k){ lab_state.lang=k; lab_state.phrase=""; lab_state.recURL=null; viewLab(); }
+function labShuffle(){
+  const bank = labBank(lab_state.lang);
+  let n; do{ n = bank[Math.floor(Math.random()*bank.length)]; }while(n===lab_state.phrase && bank.length>1);
+  lab_state.phrase = n; lab_state.recURL=null; viewLab();
+}
+async function labStart(){
+  if(!Recorder.supported){ toast("Grabación no disponible en este navegador."); return; }
+  try{ await Recorder.start(); lab_state.recording=true; lab_state.recURL=null; viewLab(); }
+  catch(e){ toast("Necesito permiso para usar el micrófono."); }
+}
+async function labStop(){
+  const url = await Recorder.stop();
+  lab_state.recording=false; lab_state.recURL=url; viewLab();
+}
+let recAnim;
+function animateRec(){
+  const vis = document.getElementById('recVis'); if(!vis) return; vis.style.opacity='1';
+  const bars = vis.querySelectorAll('i');
+  clearInterval(recAnim);
+  recAnim = setInterval(()=>{ if(!lab_state.recording){ clearInterval(recAnim); return; }
+    bars.forEach(b=> b.style.height = (8+Math.random()*54)+'px'); }, 120);
+}
+function labRecognize(){
+  const key = lab_state.lang; const lc = settings.accents[key]||LANGS[key].tts;
+  const box = document.getElementById('labRec');
+  box.innerHTML = `<div class="center" style="margin-top:10px"><span class="rec-dot"></span> Escuchando... di la frase</div>`;
+  STT.listen(lc, (alts)=>{
+    const target = norm(lab_state.phrase,false);
+    const best = alts[0]||"(nada)";
+    const hit = alts.some(a=> norm(a,false)===target || similarity(norm(a,false),target)>0.75);
+    box.innerHTML = hit
+      ? `<div class="feedback ok" style="margin-top:10px">✅ ¡Bien pronunciado! Se entendió: “${best}”.</div>`
+      : `<div class="feedback no" style="margin-top:10px">Se escuchó: “${best}”.<br>Objetivo: “${lab_state.phrase}”. Escucha el modelo y repite marcando bien las vocales.</div>`;
+  }, ()=>{});
+}
+
+/* ---------- DICCIONARIO ---------- */
+let dictFilter = "all";
+function viewDict(){
+  clearAccent();
+  app.innerHTML = `
+   <div class="eyebrow">Diccionario</div>
+   <h1>Diccionario multilingüe</h1>
+   <div class="search" style="margin:10px 0 12px">
+     <span>🔎</span>
+     <input id="dq" placeholder="Busca en español, inglés, portugués o francés..." oninput="renderDictList()" autocomplete="off">
+   </div>
+   <div class="seg" style="margin-bottom:14px">
+     <button class="on" data-f="all" onclick="setDictFilter('all')">Todos</button>
+     <button data-f="en" onclick="setDictFilter('en')">🇬🇧 EN</button>
+     <button data-f="pt" onclick="setDictFilter('pt')">🇧🇷 PT</button>
+     <button data-f="fr" onclick="setDictFilter('fr')">🇫🇷 FR</button>
+   </div>
+   <div class="card" id="dictList"></div>
+   <p class="muted center" style="font-size:12px">${DICT.length} entradas · toca 🔊 para escuchar</p>
+  `;
+  renderDictList();
+}
+function setDictFilter(f){ dictFilter=f; document.querySelectorAll('.seg [data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===f)); renderDictList(); }
+function renderDictList(){
+  const q = norm((document.getElementById('dq')||{}).value||"", false);
+  const rows = DICT.filter(e=>{
+    if(!q) return true;
+    return [e.es,e.en,e.pt,e.fr].some(x=>norm(x,false).includes(q));
+  });
+  const cont = document.getElementById('dictList');
+  if(!rows.length){ cont.innerHTML = `<p class="muted center" style="padding:20px">Sin resultados. Prueba otra palabra.</p>`; return; }
+  const langsToShow = dictFilter==="all"?["en","pt","fr"]:[dictFilter];
+  cont.innerHTML = rows.slice(0,120).map(e=>`
+    <div class="dict-e">
+      <div class="es">${e.es}</div>
+      ${langsToShow.map(k=>`
+        <div class="dict-row">
+          <span class="fl">${LANGS[k].flag}</span>
+          <span class="tw" style="color:${LANGS[k].color}">${e[k]}</span>
+          <span class="ip">${(e.ipa&&e.ipa[k])||''}</span>
+          <span style="margin-left:auto">${sayBtn(e[k],k)}</span>
+        </div>`).join('')}
+    </div>`).join('');
+}
+
+/* ---------- JERGA ---------- */
+function viewSlang(){
+  clearAccent();
+  app.innerHTML = `
+   <div class="eyebrow">Jerga / argot de calle</div>
+   <h1>Cómo se habla de verdad</h1>
+   <p class="muted" style="margin-bottom:6px">Palabras que no salen en los libros pero que oirás en la calle. En Ecuador a un policía le dicen <b>tombo</b> o <b>chapa</b>; aquí tienes el equivalente en cada idioma.</p>
+   <div class="search" style="margin:12px 0 14px">
+     <span>🔎</span>
+     <input id="sq" placeholder="Busca un concepto (policía, dinero, amigo...)" oninput="renderSlang()" autocomplete="off">
+   </div>
+   <div id="slangList"></div>
+   <p class="warnbox" style="margin-top:6px">⚠️ La jerga cambia por región y edad. Algunas expresiones son informales o despectivas: úsalas con confianza entre amigos, con cuidado en situaciones formales.</p>
+  `;
+  renderSlang();
+}
+function renderSlang(){
+  const q = norm((document.getElementById('sq')||{}).value||"", false);
+  const rows = SLANG.filter(s=>{
+    if(!q) return true;
+    const all = [s.concept, s.es, ...s.en.map(x=>x.w), ...s.pt.map(x=>x.w), ...s.fr.map(x=>x.w)].join(' ');
+    return norm(all,false).includes(q);
+  });
+  const cont = document.getElementById('slangList');
+  if(!rows.length){ cont.innerHTML=`<div class="card"><p class="muted center" style="padding:16px">Sin resultados.</p></div>`; return; }
+  cont.innerHTML = rows.map(s=>`
+   <div class="card">
+     <div class="slang-e" style="border:0;padding-top:0">
+       <div class="concept">${s.concept}</div>
+       <div class="muted" style="font-size:13px;margin:2px 0 4px">🇪🇸 ${s.es}</div>
+       ${['en','pt','fr'].map(k=>`
+         <div style="margin-top:10px">
+           <div style="font-size:12px;font-weight:700;color:${LANGS[k].color};margin-bottom:4px">${LANGS[k].flag} ${LANGS[k].name}</div>
+           <div class="tags">
+             ${s[k].map(item=>`<span class="tag ${k}">${item.w}
+               <button class="say" style="padding:1px 5px;border:0;background:transparent" onclick="playSay(this,'${item.w.replace(/"/g,'&quot;')}','${settings.accents[k]||LANGS[k].tts}')">🔊</button>
+             </span>`).join('')}
+           </div>
+           <div class="reg">${s[k].map(item=>`${item.w}: ${item.n}`).join(' · ')}</div>
+         </div>`).join('')}
+       ${s.warn?`<div class="warnbox">⚠️ ${s.warn}</div>`:''}
+     </div>
+   </div>`).join('');
+}
+
+/* ---------- Arranque ---------- */
+render();
+
+</script>
+</body>
+</html>
